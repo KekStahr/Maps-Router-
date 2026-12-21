@@ -1,0 +1,16 @@
+export type { ClientOptions } from "./http/clientOptions";
+export { RoutingHttpError } from "./http/routingHttpError";
+export { fetchRoute } from "./valhalla/fetchRoute";
+export { fetchSpeedLimits } from "./valhalla/fetchSpeedLimits";
+export { optimizeStopOrder } from "./vroom/optimizeStopOrder";
+export type { OptimizeOptions } from "./vroom/optimizeStopOrder";
+export type { StopToOrder } from "./vroom/vroomTypes";
+export { createPhotonAddressSearch } from "./photon/createPhotonAddressSearch";
+export type { AddressSearch } from "./photon/addressSearch";
+export { createGeoapifyAddressSearch } from "./geoapify/createGeoapifyAddressSearch";
+export type { GeoapifyOptions } from "./geoapify/geoapifyOptions";
+export { createGeoapifyRouteProvider } from "./geoapify/createGeoapifyRouteProvider";
+export { createGeoapifyMatrixProvider } from "./geoapify/createGeoapifyMatrixProvider";
+export { createValhallaRouteProvider } from "./valhalla/createValhallaRouteProvider";
+export type { RouteProvider } from "./provider/routeProvider";
+export type { TravelMatrix, TravelMatrixProvider } from "./provider/travelMatrixProvider";

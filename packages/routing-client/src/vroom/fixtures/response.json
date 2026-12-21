@@ -1,0 +1,20 @@
+{
+  "code": 0,
+  "summary": { "cost": 612, "routes": 1, "unassigned": 0, "duration": 612, "service": 0, "waiting_time": 0 },
+  "unassigned": [],
+  "routes": [
+    {
+      "vehicle": 1,
+      "cost": 612,
+      "duration": 612,
+      "service": 0,
+      "waiting_time": 0,
+      "steps": [
+        { "type": "start", "location": [9.7321, 52.3759], "arrival": 0, "duration": 0 },
+        { "type": "job", "id": 2, "location": [9.7401, 52.3811], "arrival": 140, "duration": 140 },
+        { "type": "job", "id": 0, "location": [9.7512, 52.3902], "arrival": 330, "duration": 330 },
+        { "type": "job", "id": 1, "location": [9.7733, 52.3955], "arrival": 612, "duration": 612 }
+      ]
+    }
+  ]
+}

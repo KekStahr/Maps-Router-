@@ -1,0 +1,81 @@
+{
+  "trip": {
+    "status": 0,
+    "status_message": "Found route between points",
+    "units": "kilometers",
+    "language": "de-DE",
+    "locations": [
+      { "type": "break", "lat": 52.3759, "lon": 9.7321 },
+      { "type": "break", "lat": 52.3781, "lon": 9.734 },
+      { "type": "break", "lat": 52.3802, "lon": 9.736 }
+    ],
+    "legs": [
+      {
+        "shape": "wtw{bBg__qQg^o}@od@ovAwcAf^",
+        "summary": { "length": 0.35, "time": 61.5, "min_lat": 52.3759, "min_lon": 9.7321, "max_lat": 52.3781, "max_lon": 9.7345 },
+        "maneuvers": [
+          {
+            "type": 1,
+            "instruction": "Fahren Sie Richtung Nordosten auf Marktstraße.",
+            "verbal_pre_transition_instruction": "Fahren Sie Richtung Nordosten auf Marktstraße.",
+            "street_names": ["Marktstraße"],
+            "time": 20.1,
+            "length": 0.12,
+            "begin_shape_index": 0,
+            "end_shape_index": 2
+          },
+          {
+            "type": 10,
+            "instruction": "Rechts abbiegen auf Hauptstraße.",
+            "verbal_pre_transition_instruction": "Rechts abbiegen auf Hauptstraße.",
+            "street_names": ["Hauptstraße"],
+            "time": 41.4,
+            "length": 0.23,
+            "begin_shape_index": 2,
+            "end_shape_index": 3
+          },
+          {
+            "type": 4,
+            "instruction": "Sie haben Ihr Ziel erreicht.",
+            "time": 0,
+            "length": 0,
+            "begin_shape_index": 3,
+            "end_shape_index": 3
+          }
+        ]
+      },
+      {
+        "shape": "g~{{bB_vbqQgw@w|A_jAg^",
+        "summary": { "length": 0.2, "time": 40.0 },
+        "maneuvers": [
+          {
+            "type": 1,
+            "instruction": "Fahren Sie Richtung Nordosten auf Hauptstraße.",
+            "street_names": ["Hauptstraße"],
+            "time": 25,
+            "length": 0.12,
+            "begin_shape_index": 0,
+            "end_shape_index": 1
+          },
+          {
+            "type": 26,
+            "instruction": "Fahren Sie in den Kreisverkehr und nehmen Sie die 2. Ausfahrt.",
+            "time": 15,
+            "length": 0.08,
+            "begin_shape_index": 1,
+            "end_shape_index": 2,
+            "roundabout_exit_count": 2
+          },
+          {
+            "type": 5,
+            "instruction": "Sie haben Ihr Ziel erreicht. Ihr Ziel befindet sich rechts.",
+            "time": 0,
+            "length": 0,
+            "begin_shape_index": 2,
+            "end_shape_index": 2
+          }
+        ]
+      }
+    ]
+  }
+}

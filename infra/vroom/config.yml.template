@@ -1,0 +1,22 @@
+# vroom-express Konfiguration. ${...} wird von start.sh eingesetzt.
+cliArgs:
+  geometry: false
+  planmode: false
+  threads: 2
+  explore: 5
+  limit: '1mb'
+  logdir: '/conf'
+  logsize: '100M'
+  maxlocations: 1000
+  maxvehicles: 200
+  override: ['c', 'g', 'l', 't', 'x']
+  path: ''
+  port: 3000
+  router: 'valhalla'
+  timeout: 300000
+  baseurl: '/'
+routingServers:
+  valhalla:
+    auto:
+      host: '${VALHALLA_HOST}'
+      port: '${VALHALLA_PORT}'

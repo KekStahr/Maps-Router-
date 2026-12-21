@@ -1,0 +1,47 @@
+# Baut die Valhalla-Kacheln für ein Gebiet und veröffentlicht sie als privates Image in GHCR.
+# Render zieht das Image (siehe render.yaml, Service "valhalla").
+# Start: GitHub > Actions > "Valhalla-Kacheln bauen" > Run workflow.
+name: Valhalla-Kacheln bauen
+
+on:
+  workflow_dispatch:
+    inputs:
+      region_pbf_url:
+        description: "Geofabrik-Extrakt (.osm.pbf)"
+        required: true
+        default: "https://download.geofabrik.de/europe/germany/nordrhein-westfalen-latest.osm.pbf"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      # Der Runner hat nur begrenzt Platz; unnötige Software löschen (NRW passt auch so, ganz Deutschland eher nicht).
+      - name: Platz schaffen
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
+          df -h /
+
+      - name: Kacheln bauen
+        env:
+          REGION_PBF_URL: ${{ inputs.region_pbf_url }}
+        run: ./infra/valhalla/build-tiles.sh
+
+      - name: Bei GHCR anmelden
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image bauen und hochladen
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/maps-router-valhalla"
+          docker build -t "$IMAGE:latest" -t "$IMAGE:${GITHUB_SHA::7}" infra/valhalla
+          docker push --all-tags "$IMAGE"

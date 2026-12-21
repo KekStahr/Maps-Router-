@@ -1,0 +1,37 @@
+{
+  "results": [
+    {
+      "distance": 550,
+      "distance_units": "meters",
+      "time": 101.5,
+      "legs": [
+        {
+          "distance": 350,
+          "time": 61.5,
+          "polyline6": "wtw{bBg__qQg^o}@od@ovAwcAf^",
+          "steps": [
+            { "distance": 120, "time": 20.1, "from_index": 0, "to_index": 2, "speed_limit": 30,
+              "instruction": { "text": "Fahren Sie Richtung Nordosten auf Marktstraße.", "type": "StartAt", "streets": ["Marktstraße"] } },
+            { "distance": 230, "time": 41.4, "from_index": 2, "to_index": 3, "speed_limit": 50,
+              "instruction": { "text": "Rechts abbiegen auf Hauptstraße.", "type": "Right", "streets": ["Hauptstraße"] } },
+            { "distance": 0, "time": 0, "from_index": 3, "to_index": 3,
+              "instruction": { "text": "Sie haben Ihr Ziel erreicht.", "type": "DestinationReached" } }
+          ]
+        },
+        {
+          "distance": 200,
+          "time": 40,
+          "polyline6": "g~{{bB_vbqQgw@w|A_jAg^",
+          "steps": [
+            { "distance": 120, "time": 25, "from_index": 0, "to_index": 1, "speed_limit": 50,
+              "instruction": { "text": "Fahren Sie Richtung Nordosten auf Hauptstraße.", "type": "StartAt" } },
+            { "distance": 80, "time": 15, "from_index": 1, "to_index": 2, "speed_limit": 50,
+              "instruction": { "text": "Fahren Sie in den Kreisverkehr und nehmen Sie die 2. Ausfahrt.", "type": "Roundabout", "roundabout_exit": 2 } },
+            { "distance": 0, "time": 0, "from_index": 2, "to_index": 2,
+              "instruction": { "text": "Sie haben Ihr Ziel erreicht.", "type": "DestinationReachedRight" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

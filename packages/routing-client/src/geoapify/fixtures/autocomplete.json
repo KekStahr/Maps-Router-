@@ -1,0 +1,26 @@
+{
+  "results": [
+    {
+      "country": "Deutschland", "country_code": "de", "state": "Nordrhein-Westfalen",
+      "city": "Köln", "postcode": "51145", "suburb": "Porz", "street": "Friedrich-Ebert-Ufer",
+      "housenumber": "12", "lon": 7.0585, "lat": 50.8847, "result_type": "building",
+      "formatted": "Friedrich-Ebert-Ufer 12, 51145 Köln, Deutschland",
+      "address_line1": "Friedrich-Ebert-Ufer 12", "address_line2": "51145 Köln, Deutschland",
+      "rank": { "confidence": 1, "match_type": "full_match" }
+    },
+    {
+      "country": "Deutschland", "country_code": "de", "state": "Nordrhein-Westfalen",
+      "city": "Köln", "postcode": "51143", "street": "Hauptstraße",
+      "lon": 7.0701, "lat": 50.8702, "result_type": "street",
+      "formatted": "Hauptstraße, 51143 Köln, Deutschland",
+      "address_line1": "Hauptstraße", "address_line2": "51143 Köln, Deutschland"
+    },
+    {
+      "name": "Elektro Schmitz", "country": "Deutschland", "country_code": "de",
+      "city": "Köln", "postcode": "51149", "street": "Frankfurter Straße", "housenumber": "7",
+      "lon": 7.0912, "lat": 50.8791, "result_type": "amenity",
+      "formatted": "Elektro Schmitz, Frankfurter Straße 7, 51149 Köln, Deutschland"
+    }
+  ],
+  "query": { "text": "Fr", "parsed": {} }
+}

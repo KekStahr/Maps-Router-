@@ -1,0 +1,82 @@
+# Render Blueprint. Testphase (kostenlos): nur das öffentliche Gateway, Routing über Geoapify (Gratis-Kontingent).
+# Die eigenen Server (valhalla, vroom, photon) sind unten als "Ausbaustufe später" auskommentiert.
+# Felder geprüft gegen https://render.com/docs/blueprint-spec (Dez 2026).
+# Private Services sind nur im Render-Netz erreichbar; die App spricht nur mit dem Gateway.
+# Kachel-Datei (PMTiles) und Blitzer-GeoJSON liegen NICHT hier, siehe infra/tiles und infra/blitzer.
+services:
+  # --- Gateway: einziger öffentlicher Eingang (Anmeldung per Supabase-Token, Schlüssel bleiben hier) ---
+  - type: web
+    name: gateway
+    runtime: docker
+    region: frankfurt
+    plan: free             # Gratis-Plan: schläft nach ca. 15 Min. ohne Anfrage, erster Aufruf danach dauert bis ~1 Min.
+    dockerfilePath: ./backend/gateway/Dockerfile
+    dockerContext: .       # Repo-Wurzel, weil das Gateway die Pakete in packages/ braucht
+    healthCheckPath: /health
+    envVars:
+      - key: ROUTING_PROVIDER
+        value: geoapify    # später "selfhosted" (dann VALHALLA_URL/VROOM_URL unten einschalten)
+      - key: SUPABASE_URL
+        sync: false         # https://<projekt>.supabase.co, im Dashboard eintragen
+      - key: GEOAPIFY_API_KEY
+        sync: false         # Geheim, nur hier, nie in der App
+      # Ausbaustufe später (eigene Server): diese zwei Einträge einschalten
+      # - key: VALHALLA_URL
+      #   fromService: { type: pserv, name: valhalla, property: hostport }
+      # - key: VROOM_URL
+      #   fromService: { type: pserv, name: vroom, property: hostport }
+
+  # ===========================================================================================
+  # Ausbaustufe später: eigene Server. Kosten: alle drei sind bezahlte Pläne (Preise im Render-Dashboard
+  # prüfen), photon braucht zusätzlich Festplatte. Zum Einschalten die Zeilen entkommentieren.
+  # ===========================================================================================
+  # --- Routing: Kacheln sind im Image eingebacken (gebaut durch GitHub Actions) ---
+  # - type: pserv
+  #   name: valhalla
+  #   runtime: image
+  #   region: frankfurt
+  #   plan: 1c-2g            # 2 GB, reicht für NRW. Ganz Deutschland: 2c-4g
+  #   image:
+  #     # TODO prüfen: GitHub-Namen (kleingeschrieben) eintragen
+  #     url: ghcr.io/DEIN-GITHUB-NAME/maps-router-valhalla:latest
+  #     creds:
+  #       fromRegistryCreds:
+  #         name: ghcr-maps-router   # in Render unter Workspace Settings > Container Registry Credentials anlegen
+  #   envVars:
+  #     - key: VALHALLA_THREADS
+  #       value: "2"
+  #
+  # --- Reihenfolge der Stopps ---
+  # - type: pserv
+  #   name: vroom
+  #   runtime: docker
+  #   region: frankfurt
+  #   plan: 0.5c-512mb
+  #   dockerfilePath: ./infra/vroom/Dockerfile
+  #   dockerContext: ./infra/vroom
+  #   envVars:
+  #     - key: VALHALLA_HOST
+  #       fromService:
+  #         type: pserv
+  #         name: valhalla
+  #         property: host
+  #     - key: VALHALLA_PORT
+  #       value: "8002"
+  #
+  # --- Adresssuche: braucht Festplatte für die Datenbank ---
+  # - type: pserv
+  #   name: photon
+  #   runtime: docker
+  #   region: frankfurt
+  #   plan: 2c-4g            # Start mit 4 GB. Wenn der Import scheitert: 4c-8g
+  #   dockerfilePath: ./infra/photon/Dockerfile
+  #   dockerContext: ./infra/photon
+  #   envVars:
+  #     - key: PHOTON_DUMP_URL
+  #       sync: false         # Link zum Deutschland-Dump, beim ersten Anlegen im Dashboard eintragen
+  #     - key: PHOTON_JAVA_OPTS
+  #       value: "-Xmx2g"
+  #   disk:
+  #     name: photon-data
+  #     mountPath: /data
+  #     sizeGB: 30            # TODO prüfen: tatsächliche Größe des Deutschland-Index

@@ -1,0 +1,26 @@
+{
+  "name": "@maps/gateway",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/main.ts",
+  "scripts": {
+    "dev": "node --watch --experimental-strip-types src/main.ts",
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/main.js",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "@maps/domain": "workspace:*",
+    "@maps/routing-client": "workspace:*",
+    "@maps/tour-optimizer": "workspace:*",
+    "hono": "^5.0.4",
+    "jose": "^6.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "esbuild": "^0.28.2"
+  }
+}

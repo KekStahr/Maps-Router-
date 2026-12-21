@@ -1,0 +1,32 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [9.7365, 52.3745] },
+      "properties": {
+        "osm_type": "N", "osm_id": 1234567, "osm_key": "place", "osm_value": "house", "type": "house",
+        "housenumber": "12", "street": "Marktstraße", "postcode": "30159", "city": "Hannover",
+        "state": "Niedersachsen", "country": "Deutschland", "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [9.7401, 52.3811] },
+      "properties": {
+        "osm_type": "W", "osm_id": 7654321, "osm_key": "highway", "osm_value": "residential", "type": "street",
+        "name": "Marktstraße", "postcode": "30159", "city": "Hannover",
+        "state": "Niedersachsen", "country": "Deutschland", "countrycode": "DE"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [9.7512, 52.3902] },
+      "properties": {
+        "osm_type": "N", "osm_id": 99887766, "osm_key": "shop", "osm_value": "electronics",
+        "name": "Elektro Müller", "housenumber": "3", "street": "Marktplatz", "postcode": "30161",
+        "city": "Hannover", "country": "Deutschland", "countrycode": "DE"
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "sources": [
+    { "original_location": [9.7321, 52.3759], "location": [9.732101, 52.375899] },
+    { "original_location": [9.734, 52.3781], "location": [9.734, 52.378101] },
+    { "original_location": [9.736, 52.3802], "location": [9.736001, 52.3802] }
+  ],
+  "targets": [
+    { "original_location": [9.7321, 52.3759], "location": [9.732101, 52.375899] },
+    { "original_location": [9.734, 52.3781], "location": [9.734, 52.378101] },
+    { "original_location": [9.736, 52.3802], "location": [9.736001, 52.3802] }
+  ],
+  "sources_to_targets": [
+    [
+      { "distance": 0, "time": 0, "source_index": 0, "target_index": 0 },
+      { "distance": 350, "time": 62, "source_index": 0, "target_index": 1 },
+      { "distance": 550, "time": 102, "source_index": 0, "target_index": 2 }
+    ],
+    [
+      { "distance": 360, "time": 65, "source_index": 1, "target_index": 0 },
+      { "distance": 0, "time": 0, "source_index": 1, "target_index": 1 },
+      { "distance": 200, "time": 40, "source_index": 1, "target_index": 2 }
+    ],
+    [
+      { "distance": 570, "time": 108, "source_index": 2, "target_index": 0 },
+      { "distance": 210, "time": 43, "source_index": 2, "target_index": 1 },
+      { "distance": 0, "time": 0, "source_index": 2, "target_index": 2 }
+    ]
+  ]
+}

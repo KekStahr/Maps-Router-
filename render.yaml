@@ -32,7 +32,7 @@ services:
   - type: web
     name: buero
     runtime: static
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @maps/verwaltung-web build
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @maps/verwaltung-web build
     staticPublishPath: ./apps/verwaltung-web/dist
     routes:
       - type: rewrite     # eine Seite für alles, die App entscheidet selbst

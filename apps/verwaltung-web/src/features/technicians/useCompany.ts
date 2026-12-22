@@ -10,7 +10,7 @@ export interface Company {
 }
 
 const COLUMNS =
-  "name, shift_start, shift_end, break_minutes, service_minutes, parking_minutes, device_minutes, activity_retention_days, speed_camera_allowed";
+  "name, shift_start, shift_end, break_minutes, service_minutes, parking_minutes, device_minutes, activity_retention_days, speed_camera_allowed, office_phone, tech_may_retry, tech_may_skip";
 
 /** Die eigene Firma mit Planungsvorgaben. Die Datenbank liefert nur die eigene Zeile. */
 export function useCompany(): Company {

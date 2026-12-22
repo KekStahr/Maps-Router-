@@ -19,6 +19,8 @@ export interface PlanView {
   readonly endAt: string;
   /** Der Tag endet nach der Schicht. */
   readonly overShift: boolean;
+  /** Ankunft am Ziel (Zuhause, Filiale), wenn die Tour eines hat. */
+  readonly endArrival?: string;
 }
 
 const minutes = (ms: number) => Math.round(ms / 60000);
@@ -50,5 +52,5 @@ export function buildPlanView(
   const overShift =
     (plan.warnings ?? []).some((w) => w.kind === "shift") ||
     (shiftEndIso !== undefined && Date.parse(endAt) > Date.parse(shiftEndIso));
-  return { rows, endAt, overShift };
+  return { rows, endAt, overShift, ...(plan.endArrival && { endArrival: plan.endArrival }) };
 }

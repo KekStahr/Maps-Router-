@@ -48,8 +48,10 @@ Pro Server ein Ordner; Anfrage bauen, Senden und Antwort umwandeln liegen in get
 | `src/geoapify/mapGeoapifyRouteResponse.ts` | Antwort in domain-`Route` (Legs, Manöver, Tempolimits) | `createGeoapifyRouteProvider.ts` |
 | `src/geoapify/mapGeoapifyManeuverType.ts` | Geoapify-Anweisungstyp ("Right", "Roundabout", ...) in `ManeuverKind` | `mapGeoapifyRouteResponse.ts` |
 | `src/geoapify/mapGeoapifySpeedLimits.ts` | Schritte in `SpeedLimitSpan[]` (gleiche Nachbarn zusammengefasst) | `mapGeoapifyRouteResponse.ts` |
-| `src/geoapify/createGeoapifyMatrixProvider.ts` | Geoapify `/v1/routematrix` als `TravelMatrixProvider` | Apps (Tourplanung, Testphase) |
-| `src/geoapify/buildGeoapifyMatrixRequest.ts` | Matrix-Body: jeder Punkt Quelle und Ziel, `[lon, lat]` | `createGeoapifyMatrixProvider.ts` |
+| `src/geoapify/createGeoapifyMatrixProvider.ts` | Geoapify `/v1/routematrix` als `TravelMatrixProvider`. Gleiche Punkte (5 Nachkommastellen) zählen einmal, Zellen aus dem optionalen `cache` werden nicht angefragt, der Rest geht in Blöcken mit höchstens 1000 Zellen (Geoapify-Grenze, Quellen × Ziele) raus und wird zusammengesetzt. Credits je Block: max(Quellen, Ziele) × min(Quellen, Ziele, 10) | Gateway |
+| `src/matrix/planMatrixBlocks.ts` | Fehlende Zellen in Rechtecke ≤ 1000 Zellen; ein neuer Punkt kostet nur seine Zeile und Spalte | `createGeoapifyMatrixProvider.ts` |
+| `src/matrix/matrixCellCache.ts` | Schnittstelle des Zellen-Caches (LRU im Gateway) | Gateway |
+| `src/geoapify/buildGeoapifyMatrixRequest.ts` | Matrix-Body: Quellen und Ziele, `[lon, lat]` | `createGeoapifyMatrixProvider.ts` |
 | `src/geoapify/mapGeoapifyMatrixResponse.ts` | `sources_to_targets` in `durationsS`/`distancesM` | `createGeoapifyMatrixProvider.ts` |
 | `src/geoapify/fixtures/routing.json`, `routematrix.json` | Beispielantworten für Tests | Tests |
 | `src/geoapify/createGeoapifyAddressSearch.ts` | Geoapify als `AddressSearch` (`{ apiKey, baseUrl?, fetch? }`) | Apps (Adressfeld) |

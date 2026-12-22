@@ -14,6 +14,9 @@ const stop = (status: FullStop["status"], extra: Partial<FullStop> = {}, label =
   status,
   note: null,
   phone: null,
+  attempts: 0,
+  last_unreachable_at: null,
+  outcome_note: null,
   arrived_at: null,
   eta_at: null,
   planned_at: null,
@@ -22,6 +25,7 @@ const stop = (status: FullStop["status"], extra: Partial<FullStop> = {}, label =
   window_to: null,
   service_minutes: null,
   device: null,
+  floor: null,
   ...extra,
 });
 const tour = (stops: FullStop[], day_end: FullTour["day_end"] = null): FullTour => ({
@@ -30,6 +34,9 @@ const tour = (stops: FullStop[], day_end: FullTour["day_end"] = null): FullTour 
   date: "2026-12-21",
   start_lat: 50,
   start_lng: 7,
+  end_lat: null,
+  end_lng: null,
+  end_label: null,
   planning: "auto",
   stops,
   day_end,

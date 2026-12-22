@@ -19,6 +19,10 @@ const row = (over: Partial<StopRow> & { id: string; position: number }): StopRow
   window_to: null,
   service_minutes: null,
   device: null,
+  floor: null,
+  attempts: 0,
+  last_unreachable_at: null,
+  outcome_note: null,
   ...over,
 });
 
@@ -41,5 +45,13 @@ describe("toStops Termin und Gerät", () => {
     expect(s).toMatchObject({ windowFrom: "2026-01-05T13:00:00Z", windowTo: "2026-01-05T15:00:00Z", device: "herd" });
     const bare = toStops([row({ id: "b", position: 0 })])[0]!;
     expect("device" in bare || "windowFrom" in bare).toBe(false);
+  });
+});
+
+describe("toStops Etage", () => {
+  it("übernimmt die Etage getrimmt, leer fehlt", () => {
+    expect(toStops([row({ id: "a", position: 0, floor: " 3. OG " })])[0]?.floor).toBe("3. OG");
+    expect("floor" in toStops([row({ id: "b", position: 0, floor: "  " })])[0]!).toBe(false);
+    expect("floor" in toStops([row({ id: "c", position: 0 })])[0]!).toBe(false);
   });
 });

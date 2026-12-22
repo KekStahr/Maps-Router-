@@ -14,7 +14,8 @@ export type Screen =
  * noch einen Kunden bekommt, sieht wieder "Losfahren". Zuhause angekommen merkt sich nur das Handy.
  */
 export function decideScreen(phase: TourPhase, stops: readonly AppStop[], homeReached: boolean): Screen {
-  const current = stops.find((s) => s.status === "unterwegs");
+  // "nicht erreicht" bleibt aktuell (nur gemeldet), bis er erledigt, später oder übersprungen ist.
+  const current = stops.find((s) => s.status === "unterwegs") ?? stops.find((s) => s.status === "nicht-erreicht");
   if (current) {
     const open = stops.filter((s) => s.status === "offen");
     return { kind: "navigate-stop", stop: current, remaining: [current, ...open] };

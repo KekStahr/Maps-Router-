@@ -1,4 +1,4 @@
-import type { DayEndRow, LivePositionRow, ProfileAddressRow, StopRow, TourRow } from "@maps/backend-client";
+import type { StartFrom, DayEndRow, LivePositionRow, ProfileAddressRow, StopRow, TourRow } from "@maps/backend-client";
 
 // Kurze Namen für die Zeilentypen aus backend-client, damit die Features nur von hier importieren.
 export type FullStop = StopRow;
@@ -14,6 +14,12 @@ export interface Technician extends ProfileAddressRow {
   /** Eigene Schicht, "07:30:00". Beide leer = Firmenvorgabe. */
   readonly shift_start: string | null;
   readonly shift_end: string | null;
+  /** Eigene Pause und Einsatzdauer in Minuten. null = Firmenvorgabe. */
+  readonly break_minutes: number | null;
+  readonly service_minutes: number | null;
+  /** Wo der Tag endet: zu Hause oder in einer Filiale (end_branch_id, leer = Hauptadresse). */
+  readonly end_from: StartFrom;
+  readonly end_branch_id: string | null;
 }
 
 /** Gerätearten, wie die Datenbank sie kennt (tour_stops.device). */
@@ -30,4 +36,9 @@ export interface CompanySettings {
   readonly activity_retention_days: number;
   /** Darf die Handy-App einen Blitzerwarner anbieten? Voreinstellung: nein. */
   readonly speed_camera_allowed: boolean;
+  /** Telefon der Zentrale, die Techniker rufen dort an. */
+  readonly office_phone: string | null;
+  /** Dürfen Techniker einen nicht erreichten Kunden später noch einmal versuchen, oder ihn überspringen? */
+  readonly tech_may_retry: boolean;
+  readonly tech_may_skip: boolean;
 }

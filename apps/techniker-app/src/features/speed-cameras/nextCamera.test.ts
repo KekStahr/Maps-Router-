@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextCamera, type SpeedCamera } from "./nextCamera";
+import { nextCamera, warnDistanceM, type SpeedCamera } from "./nextCamera";
 
 const here = { lat: 51, lng: 7 };
 // Ungefähr 300 m nördlich bzw. südlich (1° Breite = 111,2 km).
@@ -7,8 +7,9 @@ const north = { lat: 51 + 300 / 111_200, lng: 7 };
 const south = { lat: 51 - 300 / 111_200, lng: 7 };
 const cam = (over: Partial<SpeedCamera> = {}): SpeedCamera => ({
   id: "1",
+  kind: "fest",
   position: north,
-  maxspeed: "50",
+  maxspeed: "100",
   directionDeg: null,
   ...over,
 });
@@ -46,5 +47,38 @@ describe("nextCamera", () => {
   });
   it("liefert null ohne Blitzer", () => {
     expect(nextCamera(here, 0, [])).toBeNull();
+  });
+});
+
+describe("warnDistanceM", () => {
+  it("staffelt nach dem Limit des Blitzers", () => {
+    expect(warnDistanceM("30")).toBe(200);
+    expect(warnDistanceM("50")).toBe(200);
+    expect(warnDistanceM("51")).toBe(300);
+    expect(warnDistanceM("70")).toBe(300);
+    expect(warnDistanceM("100")).toBe(400);
+    expect(warnDistanceM("120")).toBe(500);
+  });
+  it("nimmt 300 m ohne verwertbare Angabe", () => {
+    expect(warnDistanceM(null)).toBe(300);
+    expect(warnDistanceM("none")).toBe(300);
+    expect(warnDistanceM("30 mph")).toBe(300);
+  });
+});
+
+describe("nextCamera nach Limit", () => {
+  const at = (m: number) => ({ lat: 51 + m / 111_200, lng: 7 });
+  it("innerorts warnt ein Blitzer bei 350 m noch nicht, bei 180 m schon", () => {
+    expect(nextCamera(here, 0, [cam({ position: at(350), maxspeed: "50" })])).toBeNull();
+    expect(nextCamera(here, 0, [cam({ position: at(180), maxspeed: "50" })])?.camera.id).toBe("1");
+  });
+  it("auf der Autobahn warnt er schon bei 450 m", () => {
+    expect(nextCamera(here, 0, [cam({ position: at(450), maxspeed: "120" })])).not.toBeNull();
+  });
+  it("jeder Blitzer hat seine eigene Weite", () => {
+    const slow = cam({ id: "slow", position: at(250), maxspeed: "30" });
+    const fast = cam({ id: "fast", position: at(450), maxspeed: "130" });
+    expect(nextCamera(here, 0, [slow])).toBeNull();
+    expect(nextCamera(here, 0, [slow, fast])?.camera.id).toBe("fast");
   });
 });

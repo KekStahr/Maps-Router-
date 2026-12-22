@@ -4,17 +4,23 @@ import { tabular, theme } from "../../ui/theme";
 import type { AppStop } from "../tour/toStops";
 import { deviceLabel, formatWindow } from "./text";
 
-/** Termin beim Kunden und Gerät, jeweils nur wenn vorhanden. */
+/** Termin beim Kunden, Etage und Gerät, jeweils nur wenn vorhanden. */
 export function StopFacts({ stop }: { readonly stop: AppStop }) {
   const window = formatWindow(stop.windowFrom, stop.windowTo);
   const device = deviceLabel(stop.device);
-  if (!window && !device) return null;
+  if (!window && !device && !stop.floor) return null;
   return (
     <View style={styles.row}>
       {window && (
         <View style={styles.chip} accessible accessibilityLabel={`Termin ${window}`}>
           <Text style={styles.hint}>Termin</Text>
           <Text style={[styles.value, tabular]}>{window}</Text>
+        </View>
+      )}
+      {stop.floor && (
+        <View style={styles.chip} accessible accessibilityLabel={`Etage ${stop.floor}`}>
+          <Text style={styles.hint}>Etage</Text>
+          <Text style={styles.value}>{stop.floor}</Text>
         </View>
       )}
       {device && (

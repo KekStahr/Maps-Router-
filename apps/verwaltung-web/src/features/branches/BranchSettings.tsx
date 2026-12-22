@@ -1,8 +1,12 @@
-import type { BranchRow } from "@maps/backend-client";
+import type { BranchIcon, BranchRow } from "@maps/backend-client";
 import type { AddressSuggestion } from "@maps/domain";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useServices } from "../../services/services";
 import { AddressCombobox } from "../route-planner/AddressCombobox";
+import { BranchIconView } from "./BranchIconView";
+import { BRANCH_ICONS, iconOf } from "./branchIcons";
+import { isValidLogo, LogoError, logoFromFile } from "./logo";
+import { branchFields, phoneValue, PHONE_INVALID } from "../settings/settingsForm";
 
 interface Props {
   readonly branches: readonly BranchRow[];
@@ -12,11 +16,57 @@ interface Props {
 
 const FAILED = "Das Speichern hat nicht geklappt. Bitte noch einmal versuchen.";
 
-/** Bearbeiten oder Anlegen: Name und Adresse (Suche über das Gateway). Ohne neue Adresse bleibt die alte. */
+/** Symbol-Vorlagen oder ein eigenes kleines Logo (wird im Browser auf 96 x 96 verkleinert). */
+function SymbolPicker({ icon, logo, onIcon, onLogo, disabled }: { icon: BranchIcon; logo: string | null; onIcon: (i: BranchIcon) => void; onLogo: (l: string | null) => void; disabled: boolean }) {
+  const [problem, setProblem] = useState<string>();
+  const file = useRef<HTMLInputElement>(null);
+  async function pick(file: File | undefined) {
+    if (!file) return;
+    setProblem(undefined);
+    try {
+      onLogo(await logoFromFile(file));
+    } catch (e) {
+      setProblem(e instanceof LogoError ? e.message : "Das Bild konnte nicht gelesen werden.");
+    }
+  }
+  return (
+    <fieldset className="shift-fields symbol-picker">
+      <legend>Symbol auf der Karte</legend>
+      <div className="symbol-options" role="radiogroup" aria-label="Symbol">
+        {BRANCH_ICONS.map((i) => (
+          <button key={i.id} type="button" role="radio" aria-checked={!logo && icon === i.id} aria-label={i.label} title={i.label} disabled={disabled} onClick={() => { onLogo(null); onIcon(i.id); }}>
+            <BranchIconView icon={i.id} />
+            <span>{i.label}</span>
+          </button>
+        ))}
+      </div>
+      <div className="logo-row">
+        <button type="button" className="btn small" disabled={disabled} onClick={() => file.current?.click()}>
+          {logo ? "Anderes Logo wählen" : "Eigenes Logo hochladen"}
+        </button>
+        <input ref={file} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden disabled={disabled} onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} />
+        {logo && isValidLogo(logo) && (
+          <>
+            <img src={logo} alt="Vorschau des Logos" width={32} height={32} className="branch-logo" />
+            <button type="button" className="btn small" onClick={() => onLogo(null)}>Logo entfernen</button>
+          </>
+        )}
+      </div>
+      <p className="hint">Das Logo wird klein gerechnet (höchstens 96 x 96 Pixel), damit es kaum Speicher braucht.</p>
+      {problem && <p role="alert" className="error-text">{problem}</p>}
+    </fieldset>
+  );
+}
+
+/** Bearbeiten oder Anlegen: Name, Gesellschaft, Symbol oder Logo und Adresse. Ohne neue Adresse bleibt die alte. */
 function BranchForm({ branch, onDone, onChanged }: { branch?: BranchRow; onDone: () => void; onChanged: () => Promise<void> }) {
   const { supabase } = useServices();
   const [name, setName] = useState(branch?.name ?? "");
+  const [companyLabel, setCompanyLabel] = useState(branch?.company_label ?? "");
+  const [icon, setIcon] = useState<BranchIcon>(iconOf(branch?.icon));
+  const [logo, setLogo] = useState<string | null>(branch?.logo ?? null);
   const [address, setAddress] = useState<AddressSuggestion>();
+  const [phone, setPhone] = useState(branch?.phone ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const shown = address?.label ?? branch?.address;
@@ -24,12 +74,11 @@ function BranchForm({ branch, onDone, onChanged }: { branch?: BranchRow; onDone:
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!shown || !name.trim()) return setError("Trage einen Namen ein und wähle eine Adresse aus der Liste.");
+    const phoneNumber = phoneValue(phone);
+    if (phoneNumber === undefined) return setError(PHONE_INVALID);
     setBusy(true);
     setError(undefined);
-    const fields = {
-      name: name.trim(),
-      ...(address && { address: address.label, lat: address.position.lat, lng: address.position.lng }),
-    };
+    const fields = branchFields({ name, companyLabel, icon, logo, phone: phoneNumber, address });
     const { error: failure } = branch
       ? await supabase.from("branches").update(fields).eq("id", branch.id)
       : await supabase.from("branches").insert(fields);
@@ -45,8 +94,16 @@ function BranchForm({ branch, onDone, onChanged }: { branch?: BranchRow; onDone:
         Name
         <input required value={name} placeholder="z. B. Filiale Bonn" onChange={(e) => setName(e.target.value)} />
       </label>
-      <AddressCombobox label="Adresse suchen" near={undefined} onPick={setAddress} disabled={busy} />
-      <p className="hint">Adresse: {shown ?? "noch keine gewählt"}</p>
+      <label>
+        Gesellschaft / Tochterunternehmen (optional)
+        <input value={companyLabel} maxLength={80} placeholder="z. B. Müller Service GmbH" onChange={(e) => setCompanyLabel(e.target.value)} />
+      </label>
+      <label>
+        Telefon (optional)
+        <input type="tel" value={phone} maxLength={40} placeholder="z. B. 0228 123456" onChange={(e) => setPhone(e.target.value)} />
+      </label>
+      <SymbolPicker icon={icon} logo={logo} onIcon={setIcon} onLogo={setLogo} disabled={busy} />
+      <AddressCombobox label="Adresse" near={undefined} onPick={setAddress} disabled={busy} keepLabel initial={branch?.address ?? ""} />
       {error && <p role="alert" className="error-text">{error}</p>}
       <div className="row-actions">
         <button type="submit" className="btn primary small" disabled={busy}>Speichern</button>
@@ -89,7 +146,9 @@ export function BranchSettings({ branches, loadFailed, onChanged }: Props) {
           ) : (
             <li key={b.id}>
               <span className="branch-text">
-                <strong>{b.name}{i === 0 && <span className="badge"> Hauptadresse</span>}</strong>
+                <strong><BranchIconView icon={b.icon} logo={b.logo} size={18} /> {b.name}{i === 0 && <span className="badge"> Hauptadresse</span>}</strong>
+                {b.company_label && <span>{b.company_label}</span>}
+                {b.phone && <span>Telefon {b.phone}</span>}
                 <span>{b.address}</span>
               </span>
               <span className="row-actions">

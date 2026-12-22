@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import type { Device } from "../../data/rows";
-import { DEVICES } from "../schedule/devices";
 import { fromFields, toFields, type AppointmentKind } from "./appointment";
 import type { StopDetails } from "./draft";
 
@@ -8,6 +7,8 @@ interface Initial {
   readonly label: string;
   readonly phone: string;
   readonly note: string;
+  readonly floor: string;
+  readonly address: string;
   readonly windowFrom: string | null;
   readonly windowTo: string | null;
   readonly device: Device | null;
@@ -17,17 +18,19 @@ interface Initial {
 interface Props {
   readonly initial: Initial;
   /** Dauer, die gilt, wenn nichts eingetragen ist: wird im Feld als Vorgabe gezeigt. */
-  readonly defaultMinutes: (device: Device | null) => number | undefined;
+  readonly defaultMinutes: () => number | undefined;
   readonly onSave: (details: StopDetails) => Promise<void> | void;
   readonly onCancel: () => void;
+  /** Geöffnet für einen neuen Termin: Fokus gleich auf das Terminfeld. */
+  readonly focusAppointment?: boolean;
 }
 
-/** Kunde, Termin, Gerät und Dauer eines Stopps ändern. */
-export function StopEditForm({ initial, defaultMinutes, onSave, onCancel }: Props) {
+/** Kunde, Termin und Dauer eines Stopps ändern. */
+export function StopEditForm({ initial, defaultMinutes, onSave, onCancel, focusAppointment = false }: Props) {
   const [label, setLabel] = useState(initial.label);
   const [phone, setPhone] = useState(initial.phone);
   const [note, setNote] = useState(initial.note);
-  const [device, setDevice] = useState<Device | "">(initial.device ?? "");
+  const [floor, setFloor] = useState(initial.floor);
   const [minutes, setMinutes] = useState(initial.serviceMinutes?.toString() ?? "");
   const [appointment, setAppointment] = useState(toFields(initial.windowFrom, initial.windowTo));
   const [busy, setBusy] = useState(false);
@@ -43,7 +46,9 @@ export function StopEditForm({ initial, defaultMinutes, onSave, onCancel }: Prop
         label: label.trim(),
         phone: phone.trim(),
         note: note.trim(),
-        device: device || undefined,
+        floor: floor.trim(),
+        // Gerät gibt es in der Oberfläche nicht mehr; ein vorhandener Wert bleibt unberührt.
+        device: initial.device ?? undefined,
         serviceMinutes: Number.isFinite(parsed) ? parsed : undefined,
         ...fromFields(appointment),
       });
@@ -54,27 +59,19 @@ export function StopEditForm({ initial, defaultMinutes, onSave, onCancel }: Prop
   }
 
   const patch = (change: Partial<typeof appointment>) => setAppointment((a) => ({ ...a, ...change }));
-  const fallback = defaultMinutes(device || null);
+  const fallback = defaultMinutes();
   return (
     <form className="stop-edit" onSubmit={submit}>
       <label>
-        Kunde
+        Name
         <input value={label} onChange={(e) => setLabel(e.target.value)} />
       </label>
+      <p className="hint">Adresse: {initial.address}</p>
       <label>
         Telefon
         <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
       </label>
       <div className="field-pair">
-        <label>
-          Gerät
-          <select value={device} onChange={(e) => setDevice(e.target.value as Device | "")}>
-            <option value="">Nicht angegeben</option>
-            {DEVICES.map((d) => (
-              <option key={d.id} value={d.id}>{d.label}</option>
-            ))}
-          </select>
-        </label>
         <label>
           Dauer in Minuten
           <input
@@ -91,7 +88,7 @@ export function StopEditForm({ initial, defaultMinutes, onSave, onCancel }: Prop
       <div className="field-pair">
         <label>
           Termin
-          <select value={appointment.kind} onChange={(e) => patch({ kind: e.target.value as AppointmentKind })}>
+          <select autoFocus={focusAppointment} value={appointment.kind} onChange={(e) => patch({ kind: e.target.value as AppointmentKind })}>
             <option value="none">Keiner</option>
             <option value="fixed">Fester Termin</option>
             <option value="window">Zeitfenster</option>
@@ -113,8 +110,12 @@ export function StopEditForm({ initial, defaultMinutes, onSave, onCancel }: Prop
         )}
       </div>
       <label>
-        Notiz
-        <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
+        Etage (optional)
+        <input value={floor} maxLength={50} placeholder="z. B. 3. OG links" onChange={(e) => setFloor(e.target.value)} />
+      </label>
+      <label>
+        Info für den Techniker (optional)
+        <textarea rows={3} maxLength={2000} placeholder="z. B. Waschmaschine pumpt nicht ab" value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
       {error && (
         <p role="alert" className="error-text">

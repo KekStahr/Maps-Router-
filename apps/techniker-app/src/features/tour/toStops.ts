@@ -9,6 +9,12 @@ export interface AppStop extends Stop {
   readonly windowFrom?: string;
   readonly windowTo?: string;
   readonly device?: Device;
+  /** Etage beim Kunden, z. B. "3. OG", nur wenn vom Büro eingetragen. */
+  readonly floor?: string;
+  /** Geschätzte Ankunft (ISO), nur wenn vorhanden. */
+  readonly etaAt?: string;
+  /** Wann "Kunde nicht erreicht" zuletzt gemeldet wurde (ISO). */
+  readonly lastUnreachableAt?: string;
 }
 
 export function toStops(rows: readonly StopRow[]): AppStop[] {
@@ -26,5 +32,8 @@ export function toStops(rows: readonly StopRow[]): AppStop[] {
       ...(row.window_from ? { windowFrom: row.window_from } : {}),
       ...(row.window_to ? { windowTo: row.window_to } : {}),
       ...(row.device ? { device: row.device } : {}),
+      ...(row.floor?.trim() ? { floor: row.floor.trim() } : {}),
+      ...(row.eta_at ? { etaAt: row.eta_at } : {}),
+      ...(row.last_unreachable_at ? { lastUnreachableAt: row.last_unreachable_at } : {}),
     }));
 }

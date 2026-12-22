@@ -24,6 +24,10 @@ export function fakeServices(overrides: Partial<GatewayServices> = {}): GatewayS
       const order = (o.mode === "manuell" ? [...stops] : [...stops].reverse()).map((s) => s.id);
       return { order, schedule: order.map((id) => ({ id, arriveAt: o.departAt, startAt: o.departAt, leaveAt: o.departAt + 60_000, waitS: 0, lateS: 0 })), endAt: o.departAt + 60_000, warnings: [{ kind: "shift" }] };
     },
+    distribute: async (techs, stops) => ({
+      assignments: techs.map((t, i) => ({ technicianId: t.id, order: i === 0 ? stops.map((s) => s.id) : [], schedule: [], endAt: t.shiftStartMs, workMinutes: 0 })),
+      unassigned: [],
+    }),
     addressSearch: { suggest: async (q) => [{ label: `Treffer für ${q}`, position: start }] },
     ...overrides,
   };

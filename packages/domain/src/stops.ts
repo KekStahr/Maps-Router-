@@ -1,6 +1,7 @@
 import type { LatLng } from "./geo";
 
-export type StopStatus = "offen" | "unterwegs" | "erledigt";
+/** "nicht-erreicht": Kunde nicht angetroffen, Stopp bleibt aktuell. "uebersprungen": fällt aus der Tour (nur per report_stop_unreachable). */
+export type StopStatus = "offen" | "unterwegs" | "erledigt" | "nicht-erreicht" | "uebersprungen";
 
 /** Eine Adresse, die ein Techniker anfahren soll. */
 export interface Stop {

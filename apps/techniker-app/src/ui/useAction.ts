@@ -5,7 +5,7 @@ import { errorText } from "./errorText";
  * Führt eine Aktion aus (z. B. Status speichern) und merkt sich Wartezustand und Fehler.
  * Ein Fehler bleibt sichtbar, bis es wieder klappt: nichts geht still verloren.
  */
-export function useAction<A extends unknown[]>(action: (...args: A) => Promise<void>) {
+export function useAction<A extends unknown[]>(action: (...args: A) => Promise<void>, toText: (e: unknown) => string = errorText) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const running = useRef(false);
@@ -19,13 +19,13 @@ export function useAction<A extends unknown[]>(action: (...args: A) => Promise<v
         await action(...args);
         setError(null);
       } catch (e) {
-        setError(errorText(e));
+        setError(toText(e));
       } finally {
         running.current = false;
         setBusy(false);
       }
     },
-    [action],
+    [action, toText],
   );
   return { busy, error, run };
 }

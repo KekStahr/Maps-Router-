@@ -24,6 +24,13 @@ describe("decideScreen", () => {
     expect(screen.kind).toBe("navigate-stop");
     if (screen.kind === "navigate-stop") expect(screen.remaining.map((s) => s.id)).toEqual(["b", "c"]);
   });
+  it("nicht erreicht bleibt das Ziel, bis es weitergeht", () => {
+    const screen = decideScreen("between-stops", [stop("a", "offen"), stop("b", "nicht-erreicht")], false);
+    expect(screen).toMatchObject({ kind: "navigate-stop", stop: { id: "b" } });
+  });
+  it("übersprungene zählen nicht mehr", () => {
+    expect(decideScreen("between-stops", [stop("a", "uebersprungen"), stop("b", "offen")], false)).toMatchObject({ kind: "next-stop", stop: { id: "b" } });
+  });
   it("zwischen zwei Stopps: nächste Karte", () => {
     expect(decideScreen("between-stops", [stop("a", "erledigt"), stop("b", "offen")], false).kind).toBe("next-stop");
   });

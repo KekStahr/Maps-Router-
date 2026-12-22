@@ -14,6 +14,8 @@ export interface SaveInput {
   readonly savedStops: readonly FullStop[];
   readonly draft: Draft;
   readonly start: LatLng | undefined;
+  /** Ziel der Tour (Zuhause, Filiale); `undefined` = offene Tour. */
+  readonly end?: { readonly position: LatLng; readonly label: string } | undefined;
   /** true = "Tour berechnen" (Gateway), false = "Reihenfolge so speichern". */
   readonly optimize: boolean;
   /** auto = das Gateway sortiert, manuell = die Reihenfolge der Verwaltung bleibt. */
@@ -66,12 +68,14 @@ export async function saveTour(input: SaveInput): Promise<PlanResult | undefined
       })),
       {
         ...(timing && { mode: input.mode, departAt: timing.departAt, shiftEnd: timing.shiftEnd, breakMinutes: timing.breakMinutes }),
+        // Das Gateway nimmt ein Ziel nur zusammen mit einer Abfahrtszeit an.
+        ...(timing && input.end && { end: input.end.position }),
       },
     );
     order = plan.order;
   }
 
-  const tourId = await upsertTour(supabase, input.technicianId, start, input.mode);
+  const tourId = await upsertTour(supabase, input.technicianId, start, input.mode, input.end);
   await deleteOpenStops(supabase, tourId, draft.removedIds);
   // Frisch lesen: der Techniker kann inzwischen Stopps ergänzt haben (Positionen nicht doppelt vergeben).
   const current = await readStops(supabase, tourId);

@@ -1,4 +1,4 @@
-import type { StopStatus } from "@maps/domain";
+import { isClosed, type StopRowStatus } from "@maps/backend-client";
 import type { Device, FullStop } from "../../data/rows";
 import type { Draft } from "./draft";
 
@@ -9,9 +9,10 @@ export interface PlanStop {
   readonly address: string;
   readonly lat: number;
   readonly lng: number;
-  readonly status: StopStatus;
+  readonly status: StopRowStatus;
   readonly phone: string | null;
   readonly note: string | null;
+  readonly floor: string | null;
   readonly etaAt: string | null;
   readonly plannedAt: string | null;
   readonly doneNote: string | null;
@@ -33,6 +34,7 @@ function fromSaved(s: FullStop): PlanStop {
     status: s.status,
     phone: s.phone,
     note: s.note,
+    floor: s.floor,
     etaAt: s.eta_at,
     plannedAt: s.planned_at,
     doneNote: s.done_note,
@@ -64,6 +66,7 @@ export function mergeStops(saved: readonly FullStop[], draft: Draft): PlanStop[]
       status: "offen",
       phone: a.phone ?? null,
       note: a.note ?? null,
+      floor: a.floor?.trim() || null,
       etaAt: null,
       plannedAt: null,
       doneNote: null,
@@ -73,8 +76,9 @@ export function mergeStops(saved: readonly FullStop[], draft: Draft): PlanStop[]
       serviceMinutes: a.serviceMinutes ?? null,
       isNew: true,
     }));
-  const done = kept.filter((s) => s.status === "erledigt");
-  const running = kept.filter((s) => s.status === "unterwegs");
+  // Übersprungen zählt wie erledigt, "nicht erreicht" bleibt der aktuelle Stopp (wie unterwegs).
+  const done = kept.filter(isClosed);
+  const running = kept.filter((s) => s.status === "unterwegs" || s.status === "nicht-erreicht");
   const movable = [...kept.filter((s) => s.status === "offen"), ...fresh];
   const order = draft.order;
   const rank = new Map((order ?? []).map((id, i) => [id, i]));

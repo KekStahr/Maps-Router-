@@ -1,4 +1,4 @@
-import type { CompanySettings, Device, Technician } from "../../data/rows";
+import type { CompanySettings, Technician } from "../../data/rows";
 
 /** "07:30:00" wird "07:30". */
 export const hhmm = (time: string): string => time.slice(0, 5);
@@ -39,13 +39,24 @@ export function shiftOf(technician: Pick<Technician, "shift_start" | "shift_end"
   };
 }
 
-/** Minuten für einen Einsatz: eigene Angabe, sonst Gerät, sonst Firmenvorgabe, plus Parken. */
+/** Pause und Einsatzdauer: eigene Angabe des Technikers, sonst Firmenvorgabe. */
+export function minutesOf(
+  technician: Pick<Technician, "break_minutes" | "service_minutes">,
+  company: Pick<CompanySettings, "break_minutes" | "service_minutes">,
+): { readonly breakMinutes: number; readonly serviceMinutes: number } {
+  return {
+    breakMinutes: technician.break_minutes ?? company.break_minutes,
+    serviceMinutes: technician.service_minutes ?? company.service_minutes,
+  };
+}
+
+/** Minuten für einen Einsatz: eigene Angabe am Stopp, sonst die Vorgabe (Techniker oder Firma), plus Parken. */
 export function serviceMinutesFor(
-  stop: { readonly device: Device | null; readonly serviceMinutes: number | null },
-  company: Pick<CompanySettings, "service_minutes" | "device_minutes" | "parking_minutes">,
+  stop: { readonly serviceMinutes: number | null },
+  defaultMinutes: number,
+  parkingMinutes: number,
 ): number {
-  const base = stop.serviceMinutes ?? (stop.device ? company.device_minutes[stop.device] : undefined) ?? company.service_minutes;
-  return base + company.parking_minutes;
+  return (stop.serviceMinutes ?? defaultMinutes) + parkingMinutes;
 }
 
 /** Abfahrt: Schichtbeginn heute, oder jetzt, wenn der schon vorbei ist. */

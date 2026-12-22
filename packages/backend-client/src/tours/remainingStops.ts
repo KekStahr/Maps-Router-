@@ -1,6 +1,10 @@
-import type { StopStatus } from "@maps/domain";
+import type { StopRowStatus } from "./tourRows";
 
-/** Alle Stopps, die noch nicht erledigt sind, der gerade angefahrene zuerst. */
-export function remainingStops<T extends { readonly status: StopStatus }>(stops: readonly T[]): T[] {
-  return [...stops.filter((s) => s.status === "unterwegs"), ...stops.filter((s) => s.status === "offen")];
+/** Stopps, die noch anstehen: der aktuelle zuerst (unterwegs, sonst "nicht erreicht" gemeldet), dann die offenen. */
+export function remainingStops<T extends { readonly status: StopRowStatus }>(stops: readonly T[]): T[] {
+  const current = (s: T) => s.status === "unterwegs" || s.status === "nicht-erreicht";
+  return [...stops.filter(current), ...stops.filter((s) => s.status === "offen")];
 }
+
+/** Erledigt oder übersprungen: wird nicht mehr geplant, bleibt aber vorn in der Reihenfolge (die Datenbank will alle Stopps). */
+export const isClosed = (s: { readonly status: StopRowStatus }) => s.status === "erledigt" || s.status === "uebersprungen";

@@ -21,6 +21,10 @@ export const theme = {
   /** Verspätet, Fehler. */
   red: "#EF5466",
   onRed: "#2A0A10",
+  /** Fokus: der gewählte Stopp im Tagesplan. */
+  focus: "#4C8DFF",
+  /** Erledigt-Haken. */
+  green: "#3CCB7F",
   /** Autos der Kollegen. */
   colleague: "#93A6BF",
 } as const;
@@ -35,6 +39,9 @@ export const panel: ViewStyle = {
   borderColor: theme.border,
   padding: spacing.md,
 };
+
+/** Panels unten nicht breiter als das (Tablet quer): die Karte bleibt sichtbar. */
+export const PANEL_MAX_WIDTH = 640;
 
 /** Ziffern gleich breit: Uhrzeiten springen nicht. */
 export const tabular: TextStyle = { fontVariant: ["tabular-nums"] };

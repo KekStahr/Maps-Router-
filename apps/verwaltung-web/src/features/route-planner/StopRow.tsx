@@ -1,13 +1,17 @@
-import { useState, type DragEvent, type KeyboardEvent } from "react";
-import type { Device } from "../../data/rows";
+import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { PhoneLink } from "../../lib/PhoneLink";
-import { deviceLabel } from "../schedule/devices";
 import { appointmentText } from "./appointment";
 import type { StopDetails } from "./draft";
 import type { PlanStop } from "./mergeStops";
 import { StopEditForm } from "./StopEditForm";
 import type { RailKind } from "./stopRail";
 import { stopTiming } from "./stopTiming";
+
+/** Von außen (Hinweis "Kunde nicht erreicht"): diesen Stopp zum Bearbeiten öffnen. `at` macht jede Anfrage neu. */
+export interface EditRequest {
+  readonly stopId: string;
+  readonly at: number;
+}
 
 export interface StopRowProps {
   readonly stop: PlanStop;
@@ -17,7 +21,7 @@ export interface StopRowProps {
   readonly outKind: RailKind | undefined;
   readonly dropEdge: "before" | "after" | undefined;
   readonly disabled: boolean;
-  readonly defaultMinutes: (device: Device | null) => number | undefined;
+  readonly defaultMinutes: () => number | undefined;
   /** Rot markieren: Termin wird verpasst. */
   readonly missed: boolean;
   readonly onRemove: () => void;
@@ -27,20 +31,27 @@ export interface StopRowProps {
   readonly onDragOver: (event: DragEvent) => void;
   readonly onDrop: (event: DragEvent) => void;
   readonly onDragEnd: () => void;
+  readonly editRequest?: EditRequest | undefined;
 }
 
-const STATUS_TEXT = { erledigt: "Erledigt", unterwegs: "Unterwegs", offen: "" } as const;
+const STATUS_TEXT: Record<string, string> = { erledigt: "Erledigt", unterwegs: "Unterwegs", offen: "", "nicht-erreicht": "Nicht erreicht", uebersprungen: "Übersprungen" };
 
 export function StopRow(props: StopRowProps) {
   const { stop, number, inKind, outKind, disabled } = props;
   const facts = [
     appointmentText(stop.windowFrom, stop.windowTo),
-    stop.device ? deviceLabel(stop.device) : "",
     stop.serviceMinutes ? `${stop.serviceMinutes} min` : "",
   ].filter(Boolean);
   const [editing, setEditing] = useState(false);
   const movable = stop.status === "offen";
   const timing = stopTiming(stop);
+  const row = useRef<HTMLLIElement>(null);
+  const request = props.editRequest;
+  useEffect(() => {
+    if (!request) return;
+    setEditing(true);
+    row.current?.scrollIntoView({ block: "center" });
+  }, [request]);
 
   function onGripKey(event: KeyboardEvent) {
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
@@ -50,6 +61,7 @@ export function StopRow(props: StopRowProps) {
 
   return (
     <li
+      ref={row}
       className="stop"
       data-status={stop.status}
       data-edge={props.dropEdge}
@@ -71,12 +83,15 @@ export function StopRow(props: StopRowProps) {
               label: stop.label,
               phone: stop.phone ?? "",
               note: stop.note ?? "",
+              floor: stop.floor ?? "",
+              address: stop.address,
               windowFrom: stop.windowFrom,
               windowTo: stop.windowTo,
               device: stop.device,
               serviceMinutes: stop.serviceMinutes,
             }}
             defaultMinutes={props.defaultMinutes}
+            focusAppointment={request !== undefined}
             onSave={async (details) => {
               await props.onSaveDetails(details);
               setEditing(false);
@@ -89,12 +104,13 @@ export function StopRow(props: StopRowProps) {
               <p className="stop-label">{stop.label}</p>
               {stop.address !== stop.label && <p className="stop-meta">{stop.address}</p>}
               <p className="stop-meta">
-                {[STATUS_TEXT[stop.status], stop.isNew ? "Noch nicht gespeichert" : "", timing.eta].filter(Boolean).join(", ")}
+                {[STATUS_TEXT[stop.status] ?? "", stop.isNew ? "Noch nicht gespeichert" : "", timing.eta].filter(Boolean).join(", ")}
               </p>
               {facts.length > 0 && <p className={`stop-facts${props.missed ? " is-missed" : ""}`}>{facts.join(", ")}</p>}
               {timing.lateHint && <p className="stop-late">{timing.lateHint}</p>}
               {stop.phone && <p className="stop-meta"><PhoneLink phone={stop.phone} /></p>}
-              {stop.note && <p className="stop-meta">Notiz: {stop.note}</p>}
+              {stop.floor && <p className="stop-meta">Etage: {stop.floor}</p>}
+              {stop.note && <p className="stop-meta">Info: {stop.note}</p>}
               {stop.doneNote && <p className="stop-meta">Rückmeldung: {stop.doneNote}</p>}
             </div>
             <div className="stop-tools">

@@ -41,6 +41,19 @@ describe("POST /optimize mit Zeitplan", () => {
     expect(schedule.mock.calls[0]?.[2]).toMatchObject({ mode: "manuell", breakS: 0 });
   });
 
+  it("end wird weitergereicht und endArrival als ISO geliefert; ohne end fehlt das Feld", async () => {
+    const schedule = vi.fn(async (_s, _stops, o) => ({ order: ["a", "b"], schedule: [], endAt: o.departAt, ...(o.end && { endArrival: o.departAt + 600_000 }), warnings: [] }));
+    const { post } = await setup(fakeServices({ schedule }));
+    const end = { lat: 50.1, lng: 8.6 };
+    const body = await (await post("/optimize", { start, stops, departAt, end })).json();
+    expect(body.endArrival).toBe("2026-12-23T07:40:00.000Z");
+    expect(schedule.mock.calls[0]?.[2]).toMatchObject({ end });
+    expect(await post("/optimize", { start, stops, end })).toHaveProperty("status", 400);
+    expect(await post("/optimize", { start, stops, departAt, end: { lat: 95, lng: 8 } })).toHaveProperty("status", 400);
+    const plain = await (await post("/optimize", { start, stops, departAt })).json();
+    expect(plain).not.toHaveProperty("endArrival");
+  });
+
   it("ohne departAt bleibt die Antwort { order } und der Zeitplan wird nicht gerufen", async () => {
     const schedule = vi.fn(fakeServices().schedule);
     const { post } = await setup(fakeServices({ schedule }));

@@ -20,8 +20,9 @@ function* permutations(head: number[], rest: number[]): Generator<number[]> {
  * dann frühestes Ende. Bis 8 Stopps exakt, darüber Start aus `optimizeOpenTour` und Verbesserung unter den Zeitkosten.
  */
 export function optimizeScheduledTour(input: ScheduledTourInput): ScheduledTourResult {
-  const n = input.matrix.length - 1;
   const { pinnedFirst, ...base } = input;
+  // Mit Endpunkt ist die letzte Matrix-Zeile kein Stopp.
+  const n = input.matrix.length - 1 - (input.endIndex === undefined ? 0 : 1);
   if (n <= 0) return { order: [], ...scheduleTour({ ...base, order: [] }) };
   if (pinnedFirst !== undefined && (!Number.isInteger(pinnedFirst) || pinnedFirst < 1 || pinnedFirst > n)) {
     throw new RangeError(`pinnedFirst ${pinnedFirst} ist kein Stopp-Index (1..${n})`);
@@ -41,7 +42,8 @@ export function optimizeScheduledTour(input: ScheduledTourInput): ScheduledTourR
       }
     }
   } else {
-    const seed = optimizeOpenTour({ matrix: base.matrix, ...(pinnedFirst !== undefined && { pinnedFirst }) }).order;
+    const square = input.endIndex === undefined ? base.matrix : base.matrix.slice(0, n + 1).map((row) => row.slice(0, n + 1));
+    const seed = optimizeOpenTour({ matrix: square, ...(pinnedFirst !== undefined && { pinnedFirst }) }).order;
     order = improveScheduled(input, seed, fixed);
   }
   return { order, ...scheduleTour({ ...base, order }) };

@@ -2,7 +2,7 @@ import { fontSizes, fontWeights, minTouchTarget, radii, spacing } from "@maps/de
 import { useState, type ReactNode } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { BigButton } from "../../ui/BigButton";
-import { panel, tabular, theme } from "../../ui/theme";
+import { PANEL_MAX_WIDTH, panel, tabular, theme } from "../../ui/theme";
 
 interface Props {
   readonly lost: boolean;
@@ -80,7 +80,7 @@ export function TripPanel(p: Props) {
 }
 
 const styles = StyleSheet.create({
-  panel: { ...panel, gap: spacing.sm },
+  panel: { ...panel, gap: spacing.sm, width: "100%", maxWidth: PANEL_MAX_WIDTH, alignSelf: "center" },
   row: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: spacing.md },
   hint: { fontSize: fontSizes.small, color: theme.muted },
   arrival: { fontSize: fontSizes.arrival + 8, fontWeight: fontWeights.bold, color: theme.text, lineHeight: 46 },

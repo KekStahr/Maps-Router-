@@ -17,6 +17,9 @@ const saved = (id: string, status: FullStop["status"] = "offen", extra: Partial<
   status,
   note: null,
   phone: null,
+  attempts: 0,
+  last_unreachable_at: null,
+  outcome_note: null,
   arrived_at: null,
   eta_at: null,
   planned_at: null,
@@ -25,6 +28,7 @@ const saved = (id: string, status: FullStop["status"] = "offen", extra: Partial<
   window_to: null,
   service_minutes: null,
   device: null,
+  floor: null,
   ...extra,
 });
 const added = (id: string, extra: Partial<DraftStop> = {}): DraftStop => ({
@@ -150,5 +154,14 @@ describe("stopTiming", () => {
   it("nichts bei erledigt oder ohne Zeit", () => {
     expect(stopTiming(stop("2026-12-21T13:35:00Z", null, "erledigt"))).toEqual({});
     expect(stopTiming(stop(null, null))).toEqual({});
+  });
+});
+
+describe("Etage und Info für den Techniker", () => {
+  it("kommen aus gespeicherten und neuen Stopps; leer wird null", () => {
+    expect(mergeStops([saved("a", "offen", { floor: "3. OG", note: "Pumpt nicht ab" })], emptyDraft)[0]).toMatchObject({ floor: "3. OG", note: "Pumpt nicht ab" });
+    const draft = updateDraftStop(addToDraft(emptyDraft, added("n")), "n", { floor: " EG ", note: "Herd defekt" });
+    expect(mergeStops([], draft)[0]).toMatchObject({ floor: "EG", note: "Herd defekt" });
+    expect(mergeStops([], updateDraftStop(draft, "n", { floor: "  " }))[0]?.floor).toBeNull();
   });
 });

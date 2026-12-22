@@ -8,7 +8,9 @@ import type { ScheduleStops } from "./gatewayServices";
  */
 export function scheduleWithMatrix(matrixProvider: TravelMatrixProvider): ScheduleStops {
   return async (start, stops, options) => {
-    const matrix = (await matrixProvider.matrix([start, ...stops.map((s) => s.position)])).durationsS;
+    // Der Endpunkt hängt als letzte Zeile/Spalte an (kein Stopp).
+    const points = [start, ...stops.map((s) => s.position), ...(options.end ? [options.end] : [])];
+    const matrix = (await matrixProvider.matrix(points)).durationsS;
     const serviceS = [0, ...stops.map((s) => s.serviceS)];
     const windows: (TimeWindow | undefined)[] = [undefined, ...stops.map((s) => s.window)];
     const base: Omit<ScheduleInput, "order"> = {
@@ -17,6 +19,7 @@ export function scheduleWithMatrix(matrixProvider: TravelMatrixProvider): Schedu
       serviceS,
       windows,
       breakS: options.breakS,
+      ...(options.end && { endIndex: stops.length + 1 }),
       ...(options.shiftEndMs !== undefined && { shiftEndMs: options.shiftEndMs }),
     };
     const pinnedIndex = stops.findIndex((s) => s.id === options.pinFirstStopId);
@@ -33,7 +36,9 @@ export function scheduleWithMatrix(matrixProvider: TravelMatrixProvider): Schedu
       order: result.order.map(idOf),
       schedule: result.stops.map(({ stopIndex, ...times }) => ({ id: idOf(stopIndex), ...times })),
       endAt: result.endAt,
+      ...(result.endArrivalAt !== undefined && { endArrival: result.endArrivalAt }),
       warnings: result.warnings.map((w) => (w.kind === "window" ? { kind: "window", stopId: idOf(w.stopIndex) } : w)),
+      breakTaken: result.breakBeforeStop !== null,
     };
   };
 }

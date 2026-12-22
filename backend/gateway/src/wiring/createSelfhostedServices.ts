@@ -7,6 +7,7 @@ import {
 import type { GatewayConfig } from "../config/gatewayConfig";
 import { createAddressSearch } from "./createAddressSearch";
 import { crowFlyMatrix } from "@maps/tour-optimizer";
+import { distributeWithMatrix } from "./distributeWithMatrix";
 import type { GatewayServices } from "./gatewayServices";
 import { scheduleWithMatrix } from "./scheduleWithMatrix";
 
@@ -26,6 +27,7 @@ export function createSelfhostedServices(config: GatewayConfig, timeoutFetch: ty
     routes: createValhallaRouteProvider(valhalla),
     optimize: (start, stops, options) => optimizeStopOrder(vroom, start, stops, options),
     schedule: scheduleWithMatrix(crowFlyProvider),
+    distribute: distributeWithMatrix(crowFlyProvider),
     addressSearch: createAddressSearch(config, timeoutFetch),
   };
 }

@@ -10,7 +10,7 @@ export function useBranches() {
   const [error, setError] = useState(false);
 
   const reload = useCallback(async () => {
-    const { data, error: failure } = await supabase.from("branches").select("id, name, address, lat, lng, created_at");
+    const { data, error: failure } = await supabase.from("branches").select("id, name, address, lat, lng, created_at, company_label, icon, logo, phone");
     setError(Boolean(failure));
     if (!failure) setBranches(sortBranches(data as BranchRow[]));
   }, [supabase]);

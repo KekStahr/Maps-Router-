@@ -5,4 +5,4 @@
 | `TourScreens.tsx`, `decideScreen.ts` | Welcher Bildschirm (getestet) |
 | `useTour.ts`, `toStops.ts` | Tour laden und beobachten |
 | `useHomeReached.ts` | "Zuhause angekommen" bleibt nur auf dem Handy |
-| `useOfficePhone.ts` | Telefonnummer des Büros |
+| `useCompanyRules.ts` | Zentrale (Filiale, sonst Büro), was der Techniker darf (später/überspringen), Tagesende aus dem Profil |

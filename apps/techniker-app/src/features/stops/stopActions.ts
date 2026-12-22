@@ -1,3 +1,4 @@
+import { reportStopUnreachable } from "@maps/backend-client";
 import { supabase } from "../../services/supabase";
 
 /** Techniker dürfen nur Status, Reihenfolge, Ankunft, ETA und Notiz zum Erledigen ändern (Regel in der Datenbank). */
@@ -9,6 +10,19 @@ async function updateStop(stopId: string, patch: Record<string, unknown>): Promi
 }
 
 export const startStop = (stopId: string) => updateStop(stopId, { status: "unterwegs" });
+
+/**
+ * Anderes Ziel: der bisherige Stopp wird wieder offen (Ankunft zurückgesetzt), dann geht es zum neuen.
+ * Erst zurücksetzen: Schlägt der Start fehl, ist nur kein Stopp unterwegs, nie zwei.
+ */
+export async function switchTarget(fromId: string | undefined, toId: string): Promise<void> {
+  if (fromId && fromId !== toId) await updateStop(fromId, { status: "offen", arrived_at: null });
+  await startStop(toId);
+}
+
+/** "Kunde nicht erreicht": melden, später nochmal (ans Ende) oder überspringen. Die Datenbank prüft die Freigabe des Büros. */
+export const reportUnreachable = (stopId: string, action: "melden" | "spaeter" | "ueberspringen", note?: string) =>
+  reportStopUnreachable(supabase, stopId, action, note);
 
 export const finishStop = (stopId: string, doneNote?: string) =>
   updateStop(stopId, { status: "erledigt", ...(doneNote !== undefined && { done_note: doneNote }) });

@@ -4,7 +4,10 @@ import type { Device, NewStop } from "@maps/backend-client";
 export interface StopDetails {
   readonly label?: string;
   readonly phone?: string;
+  /** Infotext für den Techniker, z. B. was kaputt ist (max. 2000 Zeichen). */
   readonly note?: string;
+  /** Etage oder Lage, z. B. "3. OG" (max. 50 Zeichen). */
+  readonly floor?: string;
   /** Termin als ISO-Zeit: beide gleich = fester Termin, sonst Zeitfenster. undefined = kein Termin. */
   readonly windowFrom?: string | undefined;
   readonly windowTo?: string | undefined;
@@ -13,9 +16,9 @@ export interface StopDetails {
   readonly serviceMinutes?: number | undefined;
 }
 
-export type DraftStop = NewStop;
+export type DraftStop = NewStop & { readonly floor?: string | undefined };
 
-const DETAIL_KEYS = ["windowFrom", "windowTo", "device", "serviceMinutes"] as const;
+const DETAIL_KEYS = ["floor", "windowFrom", "windowTo", "device", "serviceMinutes"] as const;
 
 /** Lokale Änderungen eines Technikers, erst beim Speichern in die Datenbank geschrieben. */
 export interface Draft {

@@ -10,3 +10,7 @@ MapLibre-Bausteine ohne Fachwissen über Touren.
 | `vanElement.ts`, `useVanMarkers.ts` | Autos als Knöpfe |
 | `useStopPins.ts` | Nummerierte Stopps |
 | `useFitSelection.ts` | Ausschnitt bei Wechsel von Auswahl oder Route |
+
+| Datei | Was sie tut |
+|---|---|
+| `usePointMarkers.ts`, `placeElements.ts` | Marker für Filialen (Symbol oder Logo, Name und Gesellschaft beim Darüberfahren) und Zuhause (Haus mit Namen) |

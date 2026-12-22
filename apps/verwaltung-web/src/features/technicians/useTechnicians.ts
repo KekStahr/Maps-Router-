@@ -17,7 +17,7 @@ export function useTechnicians() {
     setState((s) => ({ ...s, loading: true, error: false }));
     const { data, error } = await supabase
       .from("profiles")
-      .select("id, display_name, phone, home_address, home_lat, home_lng, start_from, branch_id, shift_start, shift_end")
+      .select("id, display_name, phone, home_address, home_lat, home_lng, start_from, branch_id, shift_start, shift_end, break_minutes, service_minutes, end_from, end_branch_id")
       .eq("role", "techniker")
       .order("display_name");
     if (error) setState((s) => ({ ...s, loading: false, error: true }));

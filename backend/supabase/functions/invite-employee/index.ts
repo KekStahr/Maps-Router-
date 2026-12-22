@@ -2,6 +2,7 @@
 // Es wird keine Mail verschickt: Die Verwaltung bekommt den Einladungslink und schickt ihn selbst (z. B. per WhatsApp).
 // shortcut: kein Mailversand, bis ein eigener SMTP-Server eingetragen ist; dann inviteUserByEmail nehmen.
 import { withSupabase } from "npm:@supabase/server@1";
+import { decideInvite, TAKEN_MESSAGE } from "./invitePolicy.ts";
 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 const text = (value: unknown, max: number) =>
@@ -32,9 +33,19 @@ export default {
     const invited = await ctx.supabaseAdmin.auth.admin.generateLink({ type: "invite", email, options: { redirectTo: webUrl } });
     if (invited.error) {
       console.error("[invite-employee]", invited.error.code);
-      // Bewusst ungenau: nicht verraten, ob die Adresse schon bei einer anderen Firma benutzt wird.
-      return fail(422, "Diese E-Mail-Adresse kann gerade nicht eingeladen werden. Bitte prüfen oder eine andere nehmen.");
+      // Bewusst dieselbe Antwort wie unten: nicht verraten, ob die Adresse schon bei einer anderen Firma benutzt wird.
+      return fail(422, TAKEN_MESSAGE);
     }
+
+    // generateLink liefert für eine eingeladene, aber noch nicht bestätigte Adresse das vorhandene Konto zurück.
+    // Gehört es schon zu einem Profil (irgendeine Firma), wird nichts angefasst und nichts gelöscht.
+    const existing = await ctx.supabaseAdmin.from("profiles").select("id").eq("id", invited.data.user.id).maybeSingle();
+    const decision = decideInvite({
+      profileExists: existing.data !== null,
+      createdAt: invited.data.user.created_at,
+      nowMs: Date.now(),
+    });
+    if (existing.error || decision.action === "reject") return fail(422, TAKEN_MESSAGE);
 
     const { error } = await ctx.supabaseAdmin.from("profiles").insert({
       id: invited.data.user.id,
@@ -44,8 +55,9 @@ export default {
       phone: phone ?? null,
     });
     if (error) {
-      // Kein halb angelegtes Konto zurücklassen, sonst scheitert der nächste Versuch.
-      await ctx.supabaseAdmin.auth.admin.deleteUser(invited.data.user.id);
+      // Kein halb angelegtes Konto zurücklassen, sonst scheitert der nächste Versuch. Aber nur ein Konto
+      // löschen, das dieser Aufruf selbst angelegt hat, nie eines, das es schon vorher gab.
+      if (decision.rollbackOnFailure) await ctx.supabaseAdmin.auth.admin.deleteUser(invited.data.user.id);
       console.error("[invite-employee]", error.code);
       return fail(500, "Die Einladung hat nicht geklappt. Bitte noch einmal versuchen.");
     }

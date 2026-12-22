@@ -2,6 +2,7 @@ import type { BranchRow } from "@maps/backend-client";
 import type { CompanySettings, FullTour, LiveRow, Technician } from "../../data/rows";
 import type { Draft } from "./draft";
 import { RoutePlanner } from "./RoutePlanner";
+import type { EditRequest } from "./StopRow";
 
 interface Props {
   readonly technicians: readonly Technician[];
@@ -16,6 +17,7 @@ interface Props {
   readonly onDraft: (id: string, change: (draft: Draft) => Draft) => void;
   readonly onClearDraft: (id: string) => void;
   readonly reload: () => Promise<void>;
+  readonly editRequest?: EditRequest | undefined;
 }
 
 /** "Route planen": Techniker wählen, dann die Tour wie bisher bearbeiten. */
@@ -47,6 +49,7 @@ export function PlannerSection(props: Props) {
           onDraft={(change) => props.onDraft(selected.id, change)}
           onClearDraft={() => props.onClearDraft(selected.id)}
           reload={props.reload}
+          editRequest={props.editRequest}
         />
       ) : (
         <p className="empty">Wähle einen Techniker, um seine Tour zu planen.</p>

@@ -27,7 +27,8 @@ export function deviceLabel(device: string | undefined): string | undefined {
   return device ? (DEVICE_LABELS[device] ?? device) : undefined;
 }
 
-const hhmm = (iso: string): string => {
+/** Uhrzeit "10:42" in der Zeitzone des Handys. */
+export const hhmm = (iso: string): string => {
   const d = new Date(iso);
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 };

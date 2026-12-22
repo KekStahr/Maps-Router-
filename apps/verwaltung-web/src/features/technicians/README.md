@@ -12,3 +12,5 @@ Technikerliste mit Live-Zustand und Tagesleiste, Einladen, Bearbeiten, Entfernen
 | `TechnicianList.tsx` | Liste, Auswahl, darunter Planen und Bearbeiten |
 | `InviteForm.tsx`, `inviteEmployee.ts` | Einladung über `invite-employee`: zeigt den Link zum Weitergeben, klare Meldung wenn der Dienst fehlt |
 | `TechnicianEdit.tsx` | Name, Telefon, Zuhause (privat) und Firma/Filiale getrennt, Tagesstart, eigene Schicht, Entfernen mit Rückfrage |
+
+`homeVisible.ts`: wann das Zuhause eines Technikers im Büro auf der Karte steht. Bearbeiten enthält Tagesstart und -ende (Springer) sowie eigene Pause und Einsatzdauer.

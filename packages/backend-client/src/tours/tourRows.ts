@@ -1,5 +1,8 @@
 import type { DayEndChoice, StopStatus } from "@maps/domain";
 
+/** Status in der Datenbank (enthält "nicht-erreicht" und "uebersprungen", siehe StopStatus). */
+export type StopRowStatus = StopStatus;
+
 /** Zeilen, wie sie aus der Datenbank kommen (siehe backend/supabase/migrations). */
 export interface StopRow {
   readonly id: string;
@@ -9,7 +12,7 @@ export interface StopRow {
   readonly address: string;
   readonly lat: number;
   readonly lng: number;
-  readonly status: StopStatus;
+  readonly status: StopRowStatus;
   readonly note: string | null;
   readonly phone: string | null;
   readonly arrived_at: string | null;
@@ -23,6 +26,12 @@ export interface StopRow {
   /** Abweichende Arbeitsdauer in Minuten, sonst Gerät oder Firmenvorgabe. */
   readonly service_minutes: number | null;
   readonly device: Device | null;
+  /** Etage/Lage beim Kunden, z. B. "3. OG" (max. 50 Zeichen). `note` ist der Infotext der Verwaltung ("Was ist kaputt?", max. 2000). */
+  readonly floor: string | null;
+  /** Wie oft der Kunde nicht erreicht wurde, wann zuletzt, und die Notiz dazu (max. 500). Setzt nur report_stop_unreachable. */
+  readonly attempts: number;
+  readonly last_unreachable_at: string | null;
+  readonly outcome_note: string | null;
 }
 
 export type Device = "waschmaschine" | "spuelmaschine" | "kuehlschrank" | "trockner" | "herd" | "sonstiges";
@@ -44,6 +53,10 @@ export interface TourRow {
   readonly start_lng: number;
   /** auto = Planer sortiert, manuell = Reihenfolge der Verwaltung bleibt. */
   readonly planning: "auto" | "manuell";
+  /** Fester Endpunkt der Tour (z.B. Zuhause), von der Verwaltung gesetzt. Beide Koordinaten oder keine. */
+  readonly end_lat: number | null;
+  readonly end_lng: number | null;
+  readonly end_label: string | null;
   readonly stops: readonly StopRow[];
   readonly day_end: DayEndRow | null;
 }

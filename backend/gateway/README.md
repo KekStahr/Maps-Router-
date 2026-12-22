@@ -13,10 +13,16 @@ Node + [Hono](https://hono.dev), TypeScript, läuft auf Render (`../../render.ya
 | `GET /health` | – | `{ "status": "ok" }` |
 | `POST /route` | `{ start, stops[] }` (je `{ lat, lng }`, 1–50 Stopps) | domain-`Route` (mit Tempolimits) |
 | `POST /optimize` | `{ start, stops: [{ id, position }], pinFirstStopId? }` | `{ order: [Stopp-Ids] }` |
-| `POST /optimize` mit `departAt` | zusätzlich `departAt`, `shiftEnd?`, `breakMinutes?` (0-120), `mode?` (`auto`/`manuell`), je Stopp `serviceMinutes?` (5-480, sonst 75), `windowFrom?`, `windowTo?` (ISO, von <= bis) | `{ order, schedule: [{ id, arriveAt, startAt, leaveAt, waitS, lateS }], endAt, warnings: [{ kind: "window", stopId } \| { kind: "shift" }] }` (Zeiten ISO) |
-| `GET /addresses?q=&lat=&lng=` | Suchtext, optional Position | `AddressSuggestion[]` |
+| `POST /optimize` mit `departAt` | zusätzlich `departAt`, `shiftEnd?`, `end?` ({ lat, lng }, fester Endpunkt), `breakMinutes?` (0-120), `mode?` (`auto`/`manuell`), je Stopp `serviceMinutes?` (5-480, sonst 75), `windowFrom?`, `windowTo?` (ISO, von <= bis) | `{ order, schedule: [{ id, arriveAt, startAt, leaveAt, waitS, lateS }], endAt, warnings: [{ kind: "window", stopId } \| { kind: "shift" }] }` (Zeiten ISO) |
+| `POST /distribute` | `{ day, parkingMinutes?, technicians: [{ id, start, end?, shiftStart, shiftEnd, breakMinutes? }] (1-10), stops: [{ id, lat, lng, serviceMinutes, windowFrom?, windowTo? }] (1-60) }` | `{ assignments: [{ technicianId, order, schedule, endAt, endArrival?, workMinutes }], unassigned: [{ stopId, reason: "window" \| "shift" }] }` (Zeiten ISO). Verteilen mit geschätzten Fahrzeiten (keine Credits), dann je Techniker echte Matrix seiner Punkte und Optimierung wie `/optimize`; reißt eine Tour dabei Termin oder Schicht, fallen die Stopps zu `unassigned`. Gleiche Mengen- und Gleichzeitigkeitsgrenze wie `/optimize` |
+| `GET /addresses?q=&near=lat,lng` (oder `&lat=&lng=`) | Suchtext, optional Position (Treffer in der Nähe zuerst, sonst ganz Deutschland) | bis zu 8 `AddressSuggestion[]` mit vollständigem Label (Straße Nr, PLZ Ort) |
 
 Zeitangaben ohne `departAt` werden abgelehnt (400). `mode: "manuell"` ändert die Reihenfolge nie, rechnet nur Zeiten; `auto` stellt Termine vor kurze Fahrwege. Pause: einmal vor dem ersten Stopp, der später als 6 h nach Abfahrt beginnt. Bei `selfhosted` fehlt noch eine Valhalla-Matrix: der Zeitplan rechnet dort mit Luftlinie / 30 km/h.
+
+**Geoapify-Credits** (Free-Plan 3000/Tag; je Anfrage max(Quellen, Ziele) × min(Quellen, Ziele, 10), höchstens 1000 Zellen, größere Matrizen werden in Blöcke geteilt):
+- `/distribute` mit 10 Technikern und 60 Stopps: je Tour Start + Ende + ca. 6 Stopps = 8 Punkte = 64 Credits, zusammen ca. 640. Mit 12 Stopps je Tour (14 Punkte) ca. 140 pro Tour.
+- `/optimize` mit 51 Punkten: 4 Blöcke, ca. 1150 Credits (statt einer verbotenen 51×51-Anfrage).
+- Jede Zelle bleibt 12 h im Speicher (LRU, max. 50 000 Zellen, `wiring/createMatrixCellCache.ts`). Neu planen mit denselben Adressen kostet nichts, eine neue Adresse nur ihre Zeile und Spalte (bei 14 Punkten ca. 27 Credits). Nach einem Neustart ist der Speicher leer.
 
 Fehler immer als `{ "error": "deutsche Meldung" }`: 400 Eingabe, 401 Anmeldung, 403 Konto ohne Firma, 413 zu groß, 422 keine Route,
 429 zu viele Anfragen (mit `Retry-After`), 502/504 Anbieter nicht erreichbar oder zu langsam, 500 Rest.
@@ -76,6 +82,10 @@ Die Firma steht als `company_id` im Token. Dafür muss in Supabase der Hook `cus
 | `src/wiring/createSelfhostedServices.ts` | Valhalla, VROOM, Photon/Geoapify-Adressen |
 | `src/wiring/optimizeWithMatrix.ts` | Reihenfolge = Matrix des Anbieters + `optimizeOpenTour` |
 | `src/wiring/scheduleWithMatrix.ts` | Zeitplan = Matrix des Anbieters + `optimizeScheduledTour` (`auto`) bzw. `scheduleTour` (`manuell`, Reihenfolge bleibt) |
+| `src/routes/distributeRoute.ts` | `POST /distribute`, Parken auf die Arbeitszeit, ms <-> ISO |
+| `src/validation/distributeRequestSchema.ts` | Body von `/distribute` (Grenzen, eindeutige Ids, Schicht und Termin von <= bis) |
+| `src/wiring/distributeWithMatrix.ts` | Verteilung: `distributeTours` auf `roadEstimateMatrix`, dann je Tour `scheduleWithMatrix`; Ausreißer zu `unassigned` |
+| `src/wiring/createMatrixCellCache.ts` | LRU-Cache für Matrix-Zellen (12 h, 50 000 Zellen) |
 | `src/wiring/createAddressSearch.ts` | Geoapify (wenn Schlüssel) sonst Photon |
 | `src/wiring/createTimeoutFetch.ts` | `fetch` mit Zeitlimit |
 | `src/testApp.ts` | Nur Tests: App mit gültigem Token und Fake-Anbietern |

@@ -11,7 +11,7 @@ const iso = (ms: number): string => new Date(ms).toISOString();
 
 /**
  * POST /optimize: beste Reihenfolge der Stopps, Antwort `{ order: [Stopp-Ids] }`.
- * Mit `departAt` zusätzlich `schedule`, `endAt` und `warnings`.
+ * Mit `departAt` zusätzlich `schedule`, `endAt` und `warnings`; mit `end` zudem `endArrival`.
  */
 export function createOptimizeRoute(services: GatewayServices): Hono<{ Variables: AuthVariables }> {
   const route = new Hono<{ Variables: AuthVariables }>();
@@ -39,6 +39,7 @@ export function createOptimizeRoute(services: GatewayServices): Hono<{ Variables
         breakS: (body.breakMinutes ?? 0) * 60,
         mode: body.mode ?? "auto",
         ...(body.shiftEnd !== undefined && { shiftEndMs: Date.parse(body.shiftEnd) }),
+        ...(body.end !== undefined && { end: body.end }),
         ...pin,
       },
     );
@@ -46,6 +47,7 @@ export function createOptimizeRoute(services: GatewayServices): Hono<{ Variables
       order: result.order,
       schedule: result.schedule.map((s) => ({ ...s, arriveAt: iso(s.arriveAt), startAt: iso(s.startAt), leaveAt: iso(s.leaveAt) })),
       endAt: iso(result.endAt),
+      ...(result.endArrival !== undefined && { endArrival: iso(result.endArrival) }),
       warnings: result.warnings,
     });
   });

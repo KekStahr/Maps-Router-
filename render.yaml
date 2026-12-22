@@ -38,6 +38,19 @@ services:
       - type: rewrite     # eine Seite für alles, die App entscheidet selbst
         source: /*
         destination: /index.html
+    headers:              # Schutz gegen eingeschleusten Code und Einbetten in fremde Seiten
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.onrender.com https://tiles.openfreemap.org; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Permissions-Policy
+        value: "geolocation=(), camera=(), microphone=()"
     envVars:
       - key: VITE_SUPABASE_URL
         sync: false         # https://<projekt>.supabase.co

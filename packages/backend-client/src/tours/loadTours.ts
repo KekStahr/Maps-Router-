@@ -7,7 +7,7 @@ export async function loadTours(supabase: SupabaseClient): Promise<TourRow[]> {
   const { data, error } = await supabase
     .from("tours")
     .select(
-      "id, technician_id, date, start_lat, start_lng, planning, stops:tour_stops(*), day_end:tour_day_end(choice, chosen_at, arrived_at, branch:branches(name))",
+      "id, technician_id, date, start_lat, start_lng, planning, end_lat, end_lng, end_label, stops:tour_stops(*), day_end:tour_day_end(choice, chosen_at, arrived_at, branch:branches(name))",
     )
     .eq("date", todayInBerlin())
     .order("position", { referencedTable: "tour_stops" });

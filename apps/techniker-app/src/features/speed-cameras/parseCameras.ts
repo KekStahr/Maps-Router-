@@ -21,6 +21,8 @@ export function parseCameras(json: unknown): SpeedCamera[] {
     const maxspeed = typeof props.maxspeed === "string" || typeof props.maxspeed === "number" ? String(props.maxspeed) : null;
     out.push({
       id: String(props.id),
+      // Die gehostete Datei zählt als Standblitzer, außer sie nennt den Blitzer ausdrücklich mobil.
+      kind: props.kind === "mobil" || props.kind === "mobile" || props.mobile === true || props.type === "mobile" ? "mobil" : "fest",
       position: { lat: coords[1], lng: coords[0] },
       maxspeed,
       directionDeg: toDirection(props.direction),

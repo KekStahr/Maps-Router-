@@ -1,8 +1,8 @@
-import type { StopStatus } from "@maps/domain";
+import type { StopRowStatus } from "./tourRows";
 import { expect, test, vi } from "vitest";
 import { optimizeRemaining, planRemaining } from "./optimizeRemaining";
 
-const stop = (id: string, status: StopStatus) => ({ id, status, lat: 50, lng: 7 });
+const stop = (id: string, status: StopRowStatus) => ({ id, status, lat: 50, lng: 7 });
 const start = { lat: 51, lng: 7 };
 
 test("Erledigte bleiben vorn, der aktuelle Stopp bleibt fest", async () => {
@@ -27,4 +27,20 @@ test("planRemaining reicht Zeiten durch und stellt Erledigte voran", async () =>
   expect(sent).toMatchObject({ mode: "manuell", departAt: "2026-12-22T07:00:00Z" });
   expect(sent.stops[0]).toMatchObject({ id: "b", serviceMinutes: 90, windowFrom: "2026-12-22T12:00:00Z" });
   expect(sent.stops[1]).not.toHaveProperty("serviceMinutes");
+});
+
+test("planRemaining reicht den Endpunkt durch", async () => {
+  const plan = vi.fn(async () => ({ order: ["b"], endArrival: "2026-12-22T16:00:00Z" }));
+  const end = { lat: 50.1, lng: 8.6 };
+  const result = await planRemaining({ plan }, start, [stop("b", "offen")], { departAt: "2026-12-22T07:00:00Z", end });
+  expect(result.endArrival).toBe("2026-12-22T16:00:00Z");
+  expect(plan).toHaveBeenCalledWith(expect.objectContaining({ end }));
+});
+
+test("Übersprungene bleiben vorn und werden nicht geplant, 'nicht erreicht' bleibt der aktuelle Stopp", async () => {
+  const optimize = vi.fn(async () => ["c", "d"]);
+  const stops = [stop("a", "uebersprungen"), stop("b", "erledigt"), stop("d", "offen"), stop("c", "nicht-erreicht")];
+  expect(await optimizeRemaining({ optimize }, start, stops)).toEqual(["a", "b", "c", "d"]);
+  expect(optimize).toHaveBeenCalledWith(expect.objectContaining({ pinFirstStopId: "c" }));
+  expect((optimize.mock.calls[0] as unknown as [{ stops: { id: string }[] }])[0].stops.map((s) => s.id)).toEqual(["c", "d"]);
 });

@@ -18,6 +18,8 @@ export interface ScheduleInput {
   readonly windows?: readonly (TimeWindow | undefined)[];
   /** Schichtende (Epoch-ms). */
   readonly shiftEndMs?: number;
+  /** Matrix-Index des festen Endpunkts (z.B. Zuhause), Fahrt dorthin nach dem letzten Stopp. Kein Stopp. */
+  readonly endIndex?: number;
   /** Pause in Sekunden (ArbZG §4: bei mehr als 6 h Arbeit 30 min). Standard 0. */
   readonly breakS?: number;
 }
@@ -40,6 +42,8 @@ export type ScheduleWarning =
 export interface ScheduleResult {
   readonly stops: ScheduledStop[];
   readonly endAt: number;
+  /** Ankunft am Endpunkt (nur mit `endIndex`); dann bezieht sich die Schicht-Warnung darauf. */
+  readonly endArrivalAt?: number;
   readonly warnings: ScheduleWarning[];
   /** Vor diesem Stopp liegt die Pause (null = keine nötig oder keine eingeplant). */
   readonly breakBeforeStop: number | null;

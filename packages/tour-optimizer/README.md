@@ -14,6 +14,7 @@ const { order, totalS } = optimizeOpenTour({ matrix, pinnedFirst: 2 });
 - Ergebnis: `order` = Stopp-Indizes 1..n, `totalS` = Gesamtfahrzeit. Immer gleiches Ergebnis bei gleicher Eingabe.
 - Verfahren: bis 10 Stopps exakt (Held-Karp), darüber Nearest-Neighbor + 2-opt + Or-opt.
 - `crowFlyMatrix(points)`: Notfall-Matrix aus Luftlinie / 30 km/h, falls die Matrix-API ausfällt.
+- `roadEstimateMatrix(points)`: Schätzung ohne Anbieter für das Verteilen: Luftlinie × 1,3, Tempo 30 km/h unter 5 km, 50 km/h unter 30 km, sonst 80 km/h.
 
 
 ## Zeitplanung
@@ -29,6 +30,19 @@ const manual = scheduleTour({ matrix, order, departAt, serviceS }); // feste Rei
 - Die Pause (`breakS`) kommt einmal vor den ersten Stopp, der später als 6 h nach Abfahrt beginnen würde (ArbZG §4).
 - `warnings`: `{ kind: "window", stopIndex }` je verspäteten Stopp, `{ kind: "shift" }` wenn `endAt > shiftEndMs`.
 - Optimierung minimiert nacheinander: Gesamtverspätung, Überstunden, Ende. Bis 8 Stopps exakt, sonst `optimizeOpenTour` + 2-opt/Or-opt. Immer gleiches Ergebnis bei gleicher Eingabe.
+
+## Verteilen auf mehrere Techniker
+
+```ts
+import { distributeTours } from "@maps/tour-optimizer";
+const { assignments, unassigned } = distributeTours({ matrix, technicians, stops, seed });
+```
+
+- Techniker: `startIndex`, `endIndex?`, `shiftStartMs`, `shiftEndMs`, `breakS?` (Pause wie `scheduleTour`). Stopps: `matrixIndex`, `serviceS`, `window?`.
+- Termine und Schichtende sind harte Grenzen. Was nirgends passt, bleibt offen: `window` (Termin schafft niemand, auch nicht als einziger Stopp) oder `shift` (kein Platz mehr).
+- Ziel lexikografisch: offene Stopps, Verspätung, Überstunden, dann Fahrzeit + `BALANCE_WEIGHT` × (längster − kürzester Arbeitstag). `BALANCE_WEIGHT = 1/3`: 30 min Unterschied kosten so viel wie 10 min Fahrt.
+- Verfahren: billigstes Einfügen, lokale Suche (umsetzen, tauschen, 2-opt je Tour; umsetzen und tauschen zwischen Touren), dann einige Runden "zerstören und neu aufbauen". Gleicher Seed = gleiches Ergebnis. 60 Stopps / 10 Techniker ca. 0,4 s.
+- `src/distribute/`: `route.ts` (Uhrzeiten einer Tour), `state.ts` (Kosten), `construct.ts` (Einfügen), `improve.ts` (lokale Suche), `distributeTours.ts` (Ablauf).
 
 ## Dateien
 
@@ -48,6 +62,7 @@ const manual = scheduleTour({ matrix, order, departAt, serviceS }); // feste Rei
 | `src/matrix/pathCost.ts` | Kosten eines offenen Wegs |
 | `src/matrix/haversine.ts` | Luftlinie zwischen zwei Punkten |
 | `src/matrix/crowFlyMatrix.ts` | Luftlinien-Notfall-Matrix |
+| `src/matrix/roadEstimateMatrix.ts` | Geschätzte Fahrzeiten (Straßenfaktor, Tempo nach Strecke) |
 | `src/schedule/types.ts` | Typen der Zeitrechnung (Termine, Zeitplan, Warnungen) |
 | `src/schedule/scheduleTour.ts` | Uhrzeiten einer festen Reihenfolge: fahren, auf Termin warten, arbeiten, Pause nach 6 h |
 | `src/schedule/scheduledCost.ts` | Kosten (Verspätung, Überstunden, Ende), lexikografisch |

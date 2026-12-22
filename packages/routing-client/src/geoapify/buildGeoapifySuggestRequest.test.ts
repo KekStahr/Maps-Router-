@@ -9,7 +9,7 @@ describe("buildGeoapifySuggestRequest", () => {
       text: "Markt 1",
       lang: "de",
       filter: "countrycode:de",
-      limit: "5",
+      limit: "8",
       format: "json",
       apiKey: "KEY",
     });

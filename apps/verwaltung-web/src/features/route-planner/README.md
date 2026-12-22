@@ -18,3 +18,12 @@ Tour eines Technikers planen. Änderungen sind ein lokaler Entwurf und werden er
 | `StopList.tsx`, `StopRow.tsx`, `StopEditForm.tsx` | Liste mit Ziehen und Pfeiltasten, Kundendaten, Termin, Gerät, Dauer |
 | `RoutePlanner.tsx` | Fügt alles zusammen: Modus, Adressfeld (Taste N), Liste, Tagesplan |
 | `PlannerSection.tsx` | Techniker wählen, dann Planer (Tab "Route planen" im Menü) |
+
+| Datei | Was sie tut |
+|---|---|
+| `endpoints.ts` | Start und Ende einer Tour: Zuhause, Filiale oder offen; Standard aus dem Profil, gespeichertes Ziel der Tour (getestet) |
+| `AddressBias.tsx` | Mittelpunkt der Adresssuche (Hauptadresse), damit Treffer in der Nähe zuerst kommen |
+
+## Stopp-Angaben für den Techniker
+
+Name, Telefon, Etage (max. 50 Zeichen) und "Info für den Techniker" (`note`, max. 2000) lassen sich beim Bearbeiten eines Stopps setzen; alles außer Name und Adresse ist freiwillig. Die Etage von neuen Stopps schreibt `saveTour` nach dem Anlegen nach (`addStops` kennt `floor` noch nicht).

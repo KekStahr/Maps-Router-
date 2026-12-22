@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import "./activity.css";
 import { formatTime } from "../../lib/formatTime";
 import { activityText, type ActivityEvent } from "./activityText";
@@ -39,9 +40,11 @@ export function ActivityFeed({ events, names, error, onRetry }: Props) {
   );
 }
 
-export function ToastStack({ toasts, onDismiss }: { toasts: readonly Toast[]; onDismiss: (id: number) => void }) {
+/** `children`: dauerhafte Hinweise (Kunde nicht erreicht) über den kurzen. */
+export function ToastStack({ toasts, onDismiss, children }: { toasts: readonly Toast[]; onDismiss: (id: number) => void; children?: ReactNode }) {
   return (
     <div className="toast-stack" aria-live="polite">
+      {children}
       {toasts.map((t) => (
         <p key={t.id} className="toast">
           <span>{t.text}</span>

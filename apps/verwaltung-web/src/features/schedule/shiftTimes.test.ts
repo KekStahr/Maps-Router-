@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { berlinIso, departAt, hhmm, serviceMinutesFor, shiftOf } from "./shiftTimes";
+import { berlinIso, departAt, hhmm, minutesOf, serviceMinutesFor, shiftOf } from "./shiftTimes";
 
 const company = {
   shift_start: "07:30:00",
   shift_end: "16:30:00",
+  break_minutes: 30,
   service_minutes: 75,
   parking_minutes: 5,
-  device_minutes: { kuehlschrank: 90 },
 };
 
 describe("berlinIso", () => {
@@ -26,12 +26,18 @@ describe("shiftOf", () => {
   });
 });
 
+describe("minutesOf", () => {
+  it("eigene Angabe vor Firmenvorgabe, leer = Firma", () => {
+    expect(minutesOf({ break_minutes: null, service_minutes: null }, company)).toEqual({ breakMinutes: 30, serviceMinutes: 75 });
+    expect(minutesOf({ break_minutes: 0, service_minutes: 45 }, company)).toEqual({ breakMinutes: 0, serviceMinutes: 45 });
+  });
+});
+
 describe("serviceMinutesFor", () => {
-  it("eigene Dauer vor Gerät vor Firmenvorgabe, plus Parken", () => {
-    expect(serviceMinutesFor({ device: null, serviceMinutes: 30 }, company)).toBe(35);
-    expect(serviceMinutesFor({ device: "kuehlschrank", serviceMinutes: null }, company)).toBe(95);
-    expect(serviceMinutesFor({ device: "herd", serviceMinutes: null }, company)).toBe(80);
-    expect(serviceMinutesFor({ device: null, serviceMinutes: null }, company)).toBe(80);
+  it("eigene Dauer am Stopp vor der Vorgabe, plus Parken", () => {
+    expect(serviceMinutesFor({ serviceMinutes: 30 }, 75, 5)).toBe(35);
+    expect(serviceMinutesFor({ serviceMinutes: null }, 75, 5)).toBe(80);
+    expect(serviceMinutesFor({ serviceMinutes: null }, 45, 0)).toBe(45);
   });
 });
 

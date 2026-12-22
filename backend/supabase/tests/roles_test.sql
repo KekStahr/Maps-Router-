@@ -25,7 +25,7 @@ insert into tour_stops (id, company_id, tour_id, position, label, address, lat, 
   ('c2000000-0000-4000-8000-000000000000', '10000000-0000-4000-8000-000000000000', 'c1000000-0000-4000-8000-000000000000', 0, 'C0', 'x', 50, 7),
   ('f2000000-0000-4000-8000-000000000000', '20000000-0000-4000-8000-000000000000', 'f1000000-0000-4000-8000-000000000000', 0, 'F0', 'x', 50, 7);
 
-select plan(45);
+select plan(57);
 
 -- C fährt los und sendet die Position
 set local role authenticated;
@@ -62,6 +62,10 @@ select throws_ok($$update profiles set shift_end = '23:00'$$, '42501', null, 'B 
 select results_eq($$update profiles set home_address = 'Zuhause 1', home_lat = 50.5, home_lng = 7.5, start_from = 'zuhause' returning start_from$$, array['zuhause'], 'B pflegt Zuhause und Tagesstart');
 select throws_ok($$update profiles set display_name = 'X'$$, '42501', null, 'B ändert seinen Namen nicht');
 select throws_ok($$update profiles set branch_id = '1b000000-0000-4000-8000-000000000000'$$, '42501', null, 'B wählt seine Filiale nicht selbst');
+select throws_ok($$update profiles set break_minutes = 0$$, '42501', null, 'B ändert seine Pause nicht');
+select throws_ok($$update profiles set service_minutes = 5$$, '42501', null, 'B ändert seine Einsatzdauer nicht');
+select throws_ok($$update profiles set end_from = 'firma'$$, '42501', null, 'B ändert sein Tagesende nicht');
+select throws_ok($$update profiles set end_branch_id = '1b000000-0000-4000-8000-000000000000'$$, '42501', null, 'B wählt seine Endfiliale nicht selbst');
 select throws_ok($$update profiles set start_from = 'nirgends'$$, '23514', null, 'Tagesstart nur zuhause oder firma');
 select is_empty($$update profiles set home_address = 'Fremd' where display_name = 'C' returning 1$$, 'B ändert nichts bei C');
 select is_empty($$select 1 from profiles where display_name = 'C'$$, 'B liest Zuhause von C nicht');
@@ -79,6 +83,14 @@ select results_eq($$update tours set planning = 'manuell' where id = 'c1000000-0
 select results_eq($$update profiles set shift_start = '06:00', shift_end = '14:00' where display_name = 'B' returning shift_end::text$$, array['14:00:00'], 'Verwaltung gibt B eine eigene Schicht');
 select results_eq($$update companies set speed_camera_allowed = true returning speed_camera_allowed$$, array[true], 'Verwaltung gibt den Blitzerwarner frei');
 select results_eq($$update profiles set start_from = 'zuhause', branch_id = '1b000000-0000-4000-8000-000000000000' where display_name = 'C' returning start_from$$, array['zuhause'], 'Verwaltung setzt Tagesstart und Filiale von C');
+select results_eq($$update profiles set break_minutes = 45, service_minutes = 60, end_from = 'firma', end_branch_id = '1b000000-0000-4000-8000-000000000000' where display_name = 'C' returning break_minutes$$, array[45], 'Verwaltung setzt Pause, Einsatzdauer und Tagesende von C');
+select throws_ok($$update profiles set end_branch_id = '2b000000-0000-4000-8000-000000000000' where display_name = 'C'$$, '23503', null, 'Endfiliale einer anderen Firma wird abgelehnt');
+select results_eq($$update branches set company_label = 'Tochter GmbH', icon = 'lager', logo = 'data:image/png;base64,AAAA' where name = 'Filiale 1' returning icon$$, array['lager'], 'Verwaltung pflegt Symbol, Tochterunternehmen und Logo der Filiale');
+select throws_ok($$update branches set logo = 'data:image/png;base64,' || repeat('A', 70000) where name = 'Filiale 1'$$, '23514', null, 'Zu großes Logo wird abgelehnt');
+select throws_ok($$update branches set logo = 'https://example.com/logo.png' where name = 'Filiale 1'$$, '23514', null, 'Logo muss ein Bild als Data-URL sein');
+select throws_ok($$update branches set icon = 'schloss' where name = 'Filiale 1'$$, '23514', null, 'Unbekanntes Symbol wird abgelehnt');
+select results_eq($$update tours set end_lat = 50.1, end_lng = 8.6, end_label = 'Zuhause' where id = 'c1000000-0000-4000-8000-000000000000' returning end_label$$, array['Zuhause'], 'Verwaltung setzt den Endpunkt der Tour');
+select throws_ok($$update tours set end_lat = null where id = 'c1000000-0000-4000-8000-000000000000'$$, '23514', null, 'Endpunkt nur mit beiden Koordinaten');
 select throws_ok($$update profiles set branch_id = '2b000000-0000-4000-8000-000000000000' where display_name = 'C'$$, '23503', null, 'Filiale einer anderen Firma wird abgelehnt');
 select results_eq($$select home_address from profiles where display_name = 'B'$$, array['Zuhause 1'], 'Verwaltung sieht Zuhause von B');
 select is_empty($$delete from profiles where id = 'a0000000-0000-4000-8000-000000000000' returning 1$$, 'Verwaltung entfernt sich nicht selbst');

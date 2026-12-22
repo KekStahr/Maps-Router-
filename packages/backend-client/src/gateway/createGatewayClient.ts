@@ -26,6 +26,8 @@ export interface OptimizeInput {
   readonly departAt?: string;
   readonly shiftEnd?: string;
   readonly breakMinutes?: number;
+  /** Fester Endpunkt der Tour (z.B. Zuhause), nur zusammen mit `departAt`. Antwort enthält dann `endArrival`. */
+  readonly end?: LatLng;
   /** auto = Gateway sortiert, manuell = Reihenfolge bleibt, es werden nur Zeiten gerechnet. */
   readonly mode?: "auto" | "manuell";
 }
@@ -46,7 +48,55 @@ export interface PlanResult {
   readonly order: string[];
   readonly schedule?: readonly StopSchedule[];
   readonly endAt?: string;
+  /** Ankunft am Endpunkt (ISO), nur wenn `end` gesendet wurde. Die Schicht-Warnung bezieht sich darauf. */
+  readonly endArrival?: string;
   readonly warnings?: readonly PlanWarning[];
+}
+
+/** Body von POST /distribute: Stopps eines Tages auf bis zu 10 Techniker verteilen (bis 60 Stopps). */
+export interface DistributeInput {
+  /** Tag als YYYY-MM-DD. */
+  readonly day: string;
+  /** Kommt auf die Arbeitszeit jedes Stopps drauf. */
+  readonly parkingMinutes?: number;
+  readonly technicians: readonly {
+    readonly id: string;
+    readonly start: LatLng;
+    readonly end?: LatLng;
+    /** ISO-Zeiten. */
+    readonly shiftStart: string;
+    readonly shiftEnd: string;
+    readonly breakMinutes?: number;
+  }[];
+  readonly stops: readonly {
+    readonly id: string;
+    readonly lat: number;
+    readonly lng: number;
+    readonly serviceMinutes: number;
+    readonly windowFrom?: string;
+    readonly windowTo?: string;
+  }[];
+}
+
+/** Tour eines Technikers. Zeiten als ISO, `endArrival` nur mit Endpunkt. */
+export interface Assignment {
+  readonly technicianId: string;
+  readonly order: string[];
+  readonly schedule: readonly StopSchedule[];
+  readonly endAt: string;
+  readonly endArrival?: string;
+  readonly workMinutes: number;
+}
+
+/** window: Termin schafft niemand; shift: passt in keine Schicht mehr. */
+export interface UnassignedStop {
+  readonly stopId: string;
+  readonly reason: "window" | "shift";
+}
+
+export interface DistributeResult {
+  readonly assignments: readonly Assignment[];
+  readonly unassigned: readonly UnassignedStop[];
 }
 
 export interface GatewayClient {
@@ -56,6 +106,8 @@ export interface GatewayClient {
   /** Wie `optimize`, aber mit Uhrzeiten und Warnungen, wenn das Gateway sie liefert. */
   plan(input: OptimizeInput): Promise<PlanResult>;
   route(start: LatLng, stops: readonly LatLng[], signal?: AbortSignal): Promise<Route>;
+  /** Verteilt Stopps auf Techniker (gleiche Mengengrenze wie `plan`). */
+  distribute(input: DistributeInput): Promise<DistributeResult>;
 }
 
 // Das Gateway lehnt unbekannte Felder ab: nur lat/lng schicken, auch wenn z. B. ein GpsFix ankommt.
@@ -101,7 +153,7 @@ export function createGatewayClient(options: GatewayClientOptions): GatewayClien
       const init: RequestInit = signal ? { signal } : {};
       return (await request(`/addresses?${params.join("&")}`, init)) as AddressSuggestion[];
     },
-    async plan({ start, stops, pinFirstStopId, departAt, shiftEnd, breakMinutes, mode }) {
+    async plan({ start, stops, pinFirstStopId, departAt, shiftEnd, breakMinutes, end, mode }) {
       const body = {
         start: point(start),
         stops: stops.map(({ position, ...rest }) => ({ ...rest, position: point(position) })),
@@ -109,12 +161,17 @@ export function createGatewayClient(options: GatewayClientOptions): GatewayClien
         ...(departAt !== undefined && { departAt }),
         ...(shiftEnd !== undefined && { shiftEnd }),
         ...(breakMinutes !== undefined && { breakMinutes }),
+        ...(end !== undefined && { end: point(end) }),
         ...(mode !== undefined && { mode }),
       };
       return (await post("/optimize", body)) as PlanResult;
     },
     async optimize(input) {
       return (await client.plan(input)).order;
+    },
+    async distribute({ technicians, ...rest }) {
+      const techs = technicians.map(({ start, end, ...t }) => ({ ...t, start: point(start), ...(end && { end: point(end) }) }));
+      return (await post("/distribute", { ...rest, technicians: techs })) as DistributeResult;
     },
     async route(start, stops, signal) {
       return (await post("/route", { start: point(start), stops: stops.map(point) }, signal)) as Route;

@@ -33,6 +33,18 @@ describe("scheduleWithMatrix", () => {
     expect(r.warnings).toEqual([{ kind: "window", stopId: "b" }]);
   });
 
+  it("Endpunkt: Fahrt dorthin zählt, endArrival kommt zurück, Schicht-Warnung gilt der Ankunft", async () => {
+    // Endpunkt bei 6: von a (30) 24 min, von b (5) 1 min. Wer nahe am Ende aufhört, ist früher da.
+    const end = p(6);
+    const r = await scheduleWithMatrix(provider)(p(0), stops, { ...options, end });
+    expect(r.order).toEqual(["b", "a"]);
+    expect(r.endArrival).toBe(r.endAt + 24 * 60_000);
+    const shift = departAt + 150 * 60_000 + 60_000; // Ende des letzten Stopps passt, die Heimfahrt nicht
+    expect((await scheduleWithMatrix(provider)(p(0), stops, { ...options, shiftEndMs: shift })).warnings).toEqual([]);
+    expect((await scheduleWithMatrix(provider)(p(0), stops, { ...options, end, shiftEndMs: shift })).warnings).toContainEqual({ kind: "shift" });
+    expect((await scheduleWithMatrix(provider)(p(0), stops, options)).endArrival).toBeUndefined();
+  });
+
   it("Schichtende überschritten -> shift-Warnung", async () => {
     const r = await scheduleWithMatrix(provider)(p(0), stops, { ...options, shiftEndMs: departAt + H });
     expect(r.warnings).toContainEqual({ kind: "shift" });

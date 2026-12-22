@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { BranchRow } from "@maps/backend-client";
 import { BranchSettings } from "../branches/BranchSettings";
+import { OfficeSettings } from "./OfficeSettings";
 import { SpeedCameraSwitch } from "./SpeedCameraSwitch";
 import type { Company } from "../technicians/useCompany";
 
@@ -15,7 +16,7 @@ interface Props {
   readonly signOut: () => void;
 }
 
-/** "Einstellungen": Firmenadresse, Blitzerwarner, wie lange der Verlauf bleibt, Benachrichtigungen, Abmelden. */
+/** "Einstellungen": Firmenadresse, Zentrale, Blitzerwarner, wie lange der Verlauf bleibt, Benachrichtigungen, Abmelden. */
 export function GeneralSettings({ company, branches, branchesFailed, onBranchesChanged, notify, notifySupported, onToggleNotify, signOut }: Props) {
   const current = company.settings?.activity_retention_days;
   const [days, setDays] = useState<string>();
@@ -36,6 +37,7 @@ export function GeneralSettings({ company, branches, branchesFailed, onBranchesC
   return (
     <div className="sheet-stack">
       <BranchSettings branches={branches} loadFailed={branchesFailed} onChanged={onBranchesChanged} />
+      <OfficeSettings company={company} />
       <SpeedCameraSwitch company={company} />
       <div className="setting-row">
         <label>

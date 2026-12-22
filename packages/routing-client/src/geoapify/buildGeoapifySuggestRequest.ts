@@ -9,7 +9,7 @@ export function buildGeoapifySuggestRequest(query: string, apiKey: string, near?
     text: query,
     lang: "de",
     filter: "countrycode:de",
-    limit: "5",
+    limit: "8",
     format: "json",
   });
   if (near) params.set("bias", `proximity:${near.lng},${near.lat}`);

@@ -15,7 +15,7 @@ import { decideScreen } from "./decideScreen";
 import { toStops } from "./toStops";
 import { TourScreens } from "./TourScreens";
 import { useHomeReached } from "./useHomeReached";
-import { useOfficePhone } from "./useOfficePhone";
+import { useCompanyRules } from "./useCompanyRules";
 import { useTour } from "./useTour";
 
 interface Props {
@@ -37,7 +37,7 @@ export function Session({ userId, home: initialHome, onShowNotice, onSignOut }: 
   const pause = usePause(userId, phase);
   useLiveSharing(tracking && !pause.paused, fix);
   const colleagues = useColleagues(userId);
-  const officePhone = useOfficePhone();
+  const rules = useCompanyRules(userId);
   const homeReached = useHomeReached(tour?.id);
   const [adding, setAdding] = useState(false);
 
@@ -71,7 +71,8 @@ export function Session({ userId, home: initialHome, onShowNotice, onSignOut }: 
       fix={fix}
       lost={lost}
       colleagues={colleagues}
-      officePhone={officePhone}
+      stops={stops}
+      rules={rules}
       statusSlot={statusSlot}
       reload={reload}
       markHomeReached={homeReached.markReached}

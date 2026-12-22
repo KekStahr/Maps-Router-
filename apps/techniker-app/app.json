@@ -4,7 +4,7 @@
     "slug": "techniker-navi",
     "scheme": "technikernavi",
     "version": "0.1.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "userInterfaceStyle": "dark",
     "ios": {
       "bundleIdentifier": "de.example.technikernavi",
@@ -14,7 +14,8 @@
       }
     },
     "android": {
-      "package": "de.example.technikernavi"
+      "package": "de.example.technikernavi",
+      "versionCode": 1
     },
     "plugins": [
       "expo-dev-client",

@@ -25,6 +25,8 @@ Mehrere Firmen nutzen dieselbe Datenbank und wissen nichts voneinander. Drei Sch
 | `…1300_retention.sql` | Löscht jede Nacht Meldungen und Ankunftszeiten nach höchstens 30 Tagen (pro Firma kürzer einstellbar) |
 | `…20261222000100_schedule.sql` | Arbeitszeiten, Termine, Dauer pro Einsatz |
 | `…20261222000200_addresses.sql` | `companies.speed_camera_allowed`, `profiles.start_from` und `branch_id`, Reihenfolge der Filialen (`branches.created_at`, die erste ist die Hauptadresse); Techniker ändern nur Zuhause und Tagesstart (Trigger `profiles_guard`); Zuhause-Adressen sehen nur der Techniker selbst und die Verwaltung |
+| `…20261222000500_hardening.sql` | Längen- und Zeitprüfungen, Etage, letzte Verwaltung |
+| `…20261222000600_stop_outcomes.sql` | Kunde nicht erreicht: Status `nicht-erreicht`/`uebersprungen`, `attempts`, `last_unreachable_at`, `outcome_note`; `report_stop_unreachable(stop, 'melden'\|'spaeter'\|'ueberspringen', note)` (nur der Techniker der Tour; `spaeter`/`ueberspringen` nur mit `companies.tech_may_retry`/`tech_may_skip`); `companies.office_phone`, `branches.phone` |
 | `functions/invite-employee/` | Mitarbeiter einladen (nur Verwaltung, nur eigene Firma) |
 | `seed.sql` | Beispieldaten mit zwei Firmen, nur lokal |
 | `tests/` | pgTAP-Tests: Firmentrennung, Rollen, ein ganzer Arbeitstag |

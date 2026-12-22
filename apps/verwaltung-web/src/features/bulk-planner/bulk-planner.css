@@ -1,0 +1,216 @@
+/* Mehrere Kunden verteilen */
+.bulk-week {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.bulk-days {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-xs);
+}
+.bulk-days button {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 6px 4px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--d-muted);
+  background: var(--d-raised);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.bulk-days button[aria-pressed="true"] {
+  color: var(--d-text);
+  border-color: var(--d-live);
+}
+.bulk-days button span:first-child {
+  font-weight: var(--weight-bold);
+}
+.bulk-day-count {
+  min-width: 22px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  color: var(--d-on-live);
+  background: var(--d-live);
+  border-radius: 999px;
+}
+.bulk-day-count[data-zero="true"] {
+  color: var(--d-muted);
+  background: transparent;
+}
+
+/* Großes Adressfeld, oben rechts darin die Technikerwahl */
+.bulk-field {
+  position: relative;
+  display: grid;
+  gap: var(--space-xs);
+}
+.bulk-field textarea {
+  min-height: 160px;
+  padding-inline-end: 64px;
+  font-family: inherit;
+  line-height: 1.5;
+}
+.bulk-picker {
+  position: absolute;
+  top: 26px;
+  right: 6px;
+}
+.bulk-picker-button {
+  display: flex;
+  gap: 4px;
+  width: auto;
+  padding: 0 8px;
+  background: var(--d-glass);
+  border: 1px solid var(--d-line);
+}
+.bulk-picker-button[aria-expanded="true"] {
+  border-color: var(--d-live);
+}
+.bulk-picker-count {
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+}
+.bulk-picker-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  display: grid;
+  gap: var(--space-sm);
+  width: 330px;
+  padding: var(--space-sm);
+  background: rgba(14, 26, 43, 0.97);
+  border: 1px solid var(--d-line);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 34px rgba(3, 10, 20, 0.5);
+}
+.bulk-picker-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.bulk-picker-head input[type="search"] {
+  flex: 1;
+  min-width: 0;
+}
+.bulk-picker-list {
+  max-height: 240px;
+  overflow-y: auto;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 34px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.check input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  min-height: 0;
+  height: 16px;
+  padding: 0;
+  accent-color: var(--d-live);
+}
+.tour-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.bulk-review-list,
+.bulk-stops {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bulk-tour,
+.bulk-leftovers {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--d-raised);
+  border-radius: var(--radius-md);
+}
+.bulk-leftovers {
+  border-inline-start: 3px solid var(--d-late);
+}
+.bulk-leftovers .bulk-tour-head {
+  color: var(--d-late);
+}
+.bulk-tour-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  font-size: 15px;
+}
+.bulk-stops li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+/* Eigene Nummer, nicht die absolut gesetzte .pin der Stoppliste */
+.bulk-num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  color: var(--d-ink);
+  border-radius: 50%;
+}
+.bulk-stop-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+.bulk-stop-text span {
+  color: var(--d-muted);
+}
+.bulk-stop-text .is-late-text {
+  color: var(--d-late);
+}
+.bulk-move {
+  flex: none;
+  max-width: 130px;
+}
+
+/* Dialog nach dem Planen */
+.bulk-dialog {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: rgba(14, 26, 43, 0.97);
+  border: 1px solid var(--d-wait);
+  border-radius: var(--radius-md);
+}
+.bulk-table {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+}
+.bulk-table th {
+  font-weight: var(--weight-semibold);
+  color: var(--d-muted);
+  text-align: start;
+}
+.bulk-table th,
+.bulk-table td {
+  padding: 4px 6px;
+  border-block-end: 1px solid var(--d-line);
+}

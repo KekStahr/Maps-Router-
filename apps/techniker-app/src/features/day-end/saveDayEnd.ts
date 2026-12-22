@@ -25,8 +25,12 @@ export async function chooseHome(tourId: string): Promise<void> {
   }
 }
 
-/** "Zurück zur Filiale": die nächste Filiale (Luftlinie von `from`) wird gespeichert. Gesendet wird weiter bis zur Ankunft. */
-export async function chooseBranch(tourId: string, from: LatLng): Promise<void> {
+/**
+ * "Zurück zur Filiale": die Filiale aus dem Profil (`branchId`), sonst die nächste (Luftlinie von `from`).
+ * Gesendet wird weiter bis zur Ankunft.
+ */
+export async function chooseBranch(tourId: string, from: LatLng, branchId?: string): Promise<void> {
+  if (branchId) return upsertChoice(tourId, "filiale", branchId);
   const { data, error } = await supabase.from("branches").select("id, name, lat, lng");
   if (error) throw error;
   const branch = nearestBranch(from, (data ?? []) as Branch[]);

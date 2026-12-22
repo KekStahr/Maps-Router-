@@ -1,6 +1,7 @@
 import type { AddressSuggestion, LatLng } from "@maps/domain";
 import { useEffect, useId, useState, type KeyboardEvent } from "react";
 import { useServices } from "../../services/services";
+import { useAddressBias } from "./AddressBias";
 import { useAddressSuggestions } from "./useAddressSuggestions";
 
 interface Props {
@@ -8,25 +9,33 @@ interface Props {
   readonly near: LatLng | undefined;
   readonly onPick: (address: AddressSuggestion) => void;
   readonly disabled?: boolean;
+  /** true: der gewählte Vorschlag bleibt im Feld stehen (eine einzelne Adresse). false: Feld leert sich (Liste von Stopps). */
+  readonly keepLabel?: boolean;
+  /** Bereits gespeicherte Adresse, die beim Öffnen im Feld steht. */
+  readonly initial?: string;
 }
 
-/** Adressfeld mit Vorschlagsliste (ARIA-Combobox). Enter wählt den markierten Vorschlag. */
-export function AddressCombobox({ label, near, onPick, disabled = false }: Props) {
+/** Adressfeld mit Vorschlagsliste (ARIA-Combobox). Enter wählt den markierten Vorschlag. Ohne `near` zählt die Hauptadresse der Firma. */
+export function AddressCombobox({ label, near, onPick, disabled = false, keepLabel = false, initial = "" }: Props) {
   const { gateway } = useServices();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initial);
+  // Gewählter oder gespeicherter Text wird nicht noch einmal gesucht.
+  const [settled, setSettled] = useState(initial);
+  const bias = useAddressBias();
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
-  const suggestions = useAddressSuggestions(gateway, text, near);
+  const suggestions = useAddressSuggestions(gateway, text === settled ? "" : text, near ?? bias);
   const listId = useId();
   const { items } = suggestions;
-  const upToDate = suggestions.forQuery === text.trim();
+  const upToDate = text !== settled && suggestions.forQuery === text.trim();
   const showList = open && items.length > 0;
 
   useEffect(() => setActive(0), [items]);
 
   function pick(address: AddressSuggestion) {
     onPick(address);
-    setText("");
+    setText(keepLabel ? address.label : "");
+    setSettled(keepLabel ? address.label : "");
     setOpen(false);
   }
 

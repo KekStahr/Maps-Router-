@@ -1,3 +1,5 @@
+import { formatTime } from "../../lib/formatTime";
+
 export interface ActivityEvent {
   readonly id: number;
   readonly technician_id: string;
@@ -29,7 +31,21 @@ export function activityText(event: Pick<ActivityEvent, "kind" | "detail">, name
       return `${name} fährt zurück zur Filiale ${detail}`;
     case "angekommen-filiale":
       return `${name} ist an der Filiale ${detail} angekommen. Position ist aus.`;
+    case "kunde-nicht-erreicht":
+      return `${name} hat ${detail} nicht erreicht`;
+    case "stopp-spaeter":
+      return `${name} versucht es bei ${detail} später noch einmal`;
+    case "stopp-uebersprungen":
+      return `${name} hat ${detail} übersprungen`;
     default:
       return undefined;
   }
+}
+
+/** Diese Meldung braucht das Büro: eigener Hinweis mit "Neuen Termin setzen". */
+export const isUnreachable = (kind: string) => kind === "kunde-nicht-erreicht";
+
+/** "Marco Berger hat Familie Schmitz um 10:42 nicht erreicht" */
+export function unreachableText(event: Pick<ActivityEvent, "detail" | "created_at">, name: string): string {
+  return `${name} hat ${event.detail ?? "einen Kunden"} um ${formatTime(event.created_at)} nicht erreicht`;
 }

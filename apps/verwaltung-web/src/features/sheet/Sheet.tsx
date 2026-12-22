@@ -2,10 +2,11 @@ import { useRef, type KeyboardEvent, type PointerEventHandler, type ReactNode } 
 import { useFocusTrap } from "./useFocusTrap";
 import "./sheet.css";
 
-export type SheetTab = "plan" | "invite" | "hours" | "settings";
+export type SheetTab = "plan" | "bulk" | "invite" | "hours" | "settings";
 
 export const TABS: readonly { readonly id: SheetTab; readonly label: string }[] = [
   { id: "plan", label: "Route planen" },
+  { id: "bulk", label: "Kunden verteilen" },
   { id: "invite", label: "Mitarbeiter einladen" },
   { id: "hours", label: "Arbeitszeiten" },
   { id: "settings", label: "Einstellungen" },
@@ -19,11 +20,13 @@ interface Props {
   /** Maus im Menü: hält es offen, solange sie darin bleibt (siehe shell/useHoverMenu). */
   readonly onPointerEnter: PointerEventHandler;
   readonly onPointerLeave: PointerEventHandler;
+  /** Klick oder Taste im Menü: danach schließt Mausverlassen es nicht mehr, bis der Zeiger wieder drin war. */
+  readonly onInteract: () => void;
   readonly children: ReactNode;
 }
 
 /** Fährt von unten ins Bild. Bleibt im Dokument, damit das Gleiten auch beim Schließen läuft. */
-export function Sheet({ open, tab, onTab, onClose, onPointerEnter, onPointerLeave, children }: Props) {
+export function Sheet({ open, tab, onTab, onClose, onPointerEnter, onPointerLeave, onInteract, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   useFocusTrap(box, open, onClose, "sheet-toggle");
 
@@ -46,6 +49,8 @@ export function Sheet({ open, tab, onTab, onClose, onPointerEnter, onPointerLeav
       data-open={open}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
+      onPointerDown={onInteract}
+      onKeyDown={onInteract}
       // Geschlossen ist das Menü weder bedienbar noch für Vorlesegeräte da.
       inert={!open}
     >

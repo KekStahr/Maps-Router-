@@ -1,6 +1,12 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { ActivityFeed, ToastStack } from "./features/activity/ActivityFeed";
-import { activityText, isPopupKind, type ActivityEvent } from "./features/activity/activityText";
+import { activityText, isPopupKind, isUnreachable, unreachableText, type ActivityEvent } from "./features/activity/activityText";
+import { alertStopId } from "./features/activity/alertStop";
+import { UnreachableAlerts, type UnreachableAlert } from "./features/activity/UnreachableAlerts";
+import { BulkPlanner } from "./features/bulk-planner/BulkPlanner";
+import { TourDetail } from "./features/tour-detail/TourDetail";
+import type { EditRequest } from "./features/route-planner/StopRow";
+import type { PreviewTour } from "./map/usePreviewLayer";
 import { useActivity } from "./features/activity/useActivity";
 import { useToasts } from "./features/activity/useToasts";
 import { BranchSettings } from "./features/branches/BranchSettings";
@@ -10,7 +16,9 @@ import { DayEndBoard } from "./features/day-end-board/DayEndBoard";
 import { FleetMap } from "./features/fleet-map/FleetMap";
 import { hasPosition } from "./features/fleet-map/applyLiveChange";
 import { useLivePositions } from "./features/fleet-map/useLivePositions";
+import { branchPins, homePins } from "./features/fleet-map/placePins";
 import { useVans } from "./features/fleet-map/useVans";
+import { AddressBiasProvider } from "./features/route-planner/AddressBias";
 import { PlannerSection } from "./features/route-planner/PlannerSection";
 import { useDrafts } from "./features/route-planner/useDrafts";
 import { useRoutePreview } from "./features/route-planner/useRoutePreview";
@@ -42,6 +50,9 @@ export function Workspace({ userName, signOut }: SignedIn) {
   const drafts = useDrafts();
   const toasts = useToasts();
   const [selectedId, setSelectedId] = useState<string>();
+  const [alerts, setAlerts] = useState<readonly UnreachableAlert[]>([]);
+  const [editRequest, setEditRequest] = useState<EditRequest>();
+  const [bulkPreview, setBulkPreview] = useState<readonly PreviewTour[]>([]);
   const [sheet, setSheet] = useState<{ open: boolean; tab: SheetTab }>({ open: false, tab: "plan" });
   const closeSheet = useCallback(() => setSheet((s) => ({ ...s, open: false })), []);
   const openSheet = (tab: SheetTab) => setSheet({ open: true, tab });
@@ -51,8 +62,17 @@ export function Workspace({ userName, signOut }: SignedIn) {
   const namesRef = useRef(names);
   namesRef.current = names;
   const { show } = toasts;
+  const toastNotify = useRef(toasts.notify);
+  toastNotify.current = toasts.notify;
   const onFresh = useCallback(
     (event: ActivityEvent) => {
+      const name = namesRef.current.get(event.technician_id) ?? "Ein Techniker";
+      if (isUnreachable(event.kind)) {
+        const text = unreachableText(event, name);
+        setAlerts((all) => (all.some((a) => a.event.id === event.id) ? all : [...all, { event, text }]));
+        if (toastNotify.current && document.hidden) new Notification("Kunde nicht erreicht", { body: text });
+        return;
+      }
       if (!isPopupKind(event.kind)) return;
       const text = activityText(event, namesRef.current.get(event.technician_id) ?? "Ein Techniker");
       if (text) show(event.id, text);
@@ -75,9 +95,22 @@ export function Workspace({ userName, signOut }: SignedIn) {
   const pins = useMemo<PinStop[]>(() => (tour?.stops ?? []).map((s) => ({ id: s.id, label: s.label, lat: s.lat, lng: s.lng, status: s.status })), [pinKey]);
 
   const vans = useVans(technicians.technicians, live, toursByTechnician, now, selectedId);
+  const branchMarks = useMemo(() => branchPins(branches.branches), [branches.branches]);
+  const homeMarks = useMemo(() => homePins(technicians.technicians, toursByTechnician), [technicians.technicians, toursByTechnician]);
+  const mainBranch = branches.branches[0];
+  const bias = useMemo(() => (mainBranch ? { lat: mainBranch.lat, lng: mainBranch.lng } : undefined), [mainBranch]);
   const dayEndCount = tours.filter((t) => t.day_end).length;
+  const closeAlert = (id: number) => setAlerts((all) => all.filter((a) => a.event.id !== id));
+  const reschedule = (event: ActivityEvent) => {
+    const stopId = alertStopId(tours, event);
+    setSelectedId(event.technician_id);
+    if (stopId) setEditRequest({ stopId, at: Date.now() });
+    openSheet("plan");
+    closeAlert(event.id);
+  };
 
   return (
+    <AddressBiasProvider value={bias}>
     <div className="stage">
       <FleetMap
         vans={vans}
@@ -87,6 +120,9 @@ export function Workspace({ userName, signOut }: SignedIn) {
         routeError={preview.error}
         stops={pins}
         livePosition={livePoint}
+        branches={branchMarks}
+        homes={homeMarks}
+        preview={bulkPreview}
       />
       <div className="dock">
         <Panel className="panel-tech" title="Techniker" badge={technicians.technicians.length ? String(technicians.technicians.length) : undefined}>
@@ -108,6 +144,13 @@ export function Workspace({ userName, signOut }: SignedIn) {
             onSelect={setSelectedId}
             detail={(t) => (
               <>
+                <TourDetail
+                  technician={t}
+                  tour={toursByTechnician.get(t.id)}
+                  technicians={technicians.technicians}
+                  toursByTechnician={toursByTechnician}
+                  reload={reload}
+                />
                 <TechnicianEdit
                   key={`edit-${t.id}`}
                   technician={t}
@@ -137,7 +180,8 @@ export function Workspace({ userName, signOut }: SignedIn) {
         sheetOpen={sheet.open}
         // Mausklick öffnet nur (Hover hat es meist schon getan), Tippen und Tastatur schalten um.
         onActivate={(fromMouse) => (sheet.open && !fromMouse ? closeSheet() : openSheet(sheet.tab))}
-        {...hover}
+        onPointerEnter={hover.onPointerEnter}
+        onPointerLeave={hover.onPointerLeave}
       />
       <Sheet open={sheet.open} tab={sheet.tab} onTab={(tab) => setSheet({ open: true, tab })} onClose={closeSheet} {...hover}>
         {sheet.tab === "plan" && (
@@ -154,7 +198,11 @@ export function Workspace({ userName, signOut }: SignedIn) {
             onDraft={drafts.update}
             onClearDraft={drafts.clear}
             reload={reload}
+            editRequest={editRequest}
           />
+        )}
+        {sheet.tab === "bulk" && (
+          <BulkPlanner technicians={technicians.technicians} company={company.settings} branches={branches.branches} reload={reload} onPreview={setBulkPreview} />
         )}
         {sheet.tab === "invite" && <InviteForm onInvited={() => void technicians.reload()} />}
         {sheet.tab === "hours" && <ScheduleForm company={company} />}
@@ -171,7 +219,10 @@ export function Workspace({ userName, signOut }: SignedIn) {
           />
         )}
       </Sheet>
-      <ToastStack toasts={toasts.toasts} onDismiss={toasts.dismiss} />
+      <ToastStack toasts={toasts.toasts} onDismiss={toasts.dismiss}>
+        <UnreachableAlerts alerts={alerts} onReschedule={reschedule} onClose={closeAlert} />
+      </ToastStack>
     </div>
+    </AddressBiasProvider>
   );
 }

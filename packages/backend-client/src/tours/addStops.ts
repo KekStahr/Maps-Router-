@@ -10,6 +10,8 @@ export interface NewStop {
   readonly label?: string;
   readonly phone?: string;
   readonly note?: string;
+  /** Etage, z. B. "3. OG". */
+  readonly floor?: string;
   /** Termin beim Kunden (ISO-Zeit), Gerät und abweichende Dauer in Minuten. */
   readonly windowFrom?: string;
   readonly windowTo?: string;
@@ -25,7 +27,7 @@ export async function addStops(
 ): Promise<void> {
   if (added.length === 0) return;
   const next = Math.max(-1, ...tour.stops.map((s) => s.position)) + 1;
-  const rows = added.map(({ id, address, label, phone, note, windowFrom, windowTo, device, serviceMinutes }, i) => ({
+  const rows = added.map(({ id, address, label, phone, note, floor, windowFrom, windowTo, device, serviceMinutes }, i) => ({
     id,
     tour_id: tour.id,
     position: next + i,
@@ -35,6 +37,7 @@ export async function addStops(
     lng: address.position.lng,
     phone: phone?.trim() || null,
     note: note?.trim() || null,
+    floor: floor?.trim() || null,
     window_from: windowFrom ?? null,
     window_to: windowTo ?? null,
     device: device ?? null,

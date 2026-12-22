@@ -6,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { BigButton } from "../../ui/BigButton";
 import { theme } from "../../ui/theme";
 import { LoadingScreen } from "../loading/LoadingScreen";
+import { ReportCameraScreen } from "../speed-cameras/ReportCameraScreen";
 import { CameraSection } from "./CameraSection";
 import { HomeAddressSection } from "./HomeAddressSection";
 import { SettingsSection, settingsText } from "./SettingsSection";
@@ -24,7 +25,9 @@ interface Props {
 export function SettingsScreen({ userId, onClose, onHomeChanged, onSignOut }: Props) {
   const { state, reload } = useSettingsData(userId);
   const [cameraOn, setCameraOn] = useState<boolean | null>(null);
+  const [reporting, setReporting] = useState(false);
 
+  if (reporting) return <ReportCameraScreen onClose={() => setReporting(false)} />;
   if (state.status !== "ready") {
     return (
       <LoadingScreen
@@ -44,7 +47,7 @@ export function SettingsScreen({ userId, onClose, onHomeChanged, onSignOut }: Pr
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <HomeAddressSection userId={userId} address={d.homeAddress} onSaved={(a) => onHomeChanged(a.position)} />
         <StartSection userId={userId} value={d.startFrom} branchName={d.branchName} />
-        {d.camerasAllowed && <CameraSection initial={d.cameraSwitch} dataAvailable={d.camerasAvailable} onChange={setCameraOn} />}
+        {d.camerasAllowed && <CameraSection initial={d.cameraSwitch} dataAvailable={d.camerasAvailable} onChange={setCameraOn} onReport={() => setReporting(true)} />}
         <SettingsSection title="Quellen">
           <Text style={settingsText.muted}>Karte: © OpenStreetMap, OpenFreeMap</Text>
           {showAttribution && <Text style={settingsText.muted}>Blitzer: © OpenStreetMap-Mitwirkende (ODbL)</Text>}

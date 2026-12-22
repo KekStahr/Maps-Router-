@@ -20,6 +20,9 @@ function main(): void {
     // 120 Anfragen pro Minute und Benutzer: reicht für Adress-Tippen mit Debounce.
     rateLimiter: createRateLimiter({ limit: 120, windowMs: 60_000 }),
     companyRateLimiter: createRateLimiter({ limit: 600, windowMs: 60_000 }),
+    // /optimize rechnet teuer: strenger (siehe server.ts).
+    optimizeRateLimiter: createRateLimiter({ limit: 10, windowMs: 60_000 }),
+    optimizeCompanyRateLimiter: createRateLimiter({ limit: 30, windowMs: 60_000 }),
     services: createServices(config),
     webOrigins: config.webOrigins,
   });

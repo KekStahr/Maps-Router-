@@ -1,0 +1,66 @@
+/* Tour im Technikerpanel */
+.tour-detail {
+  display: grid;
+  gap: var(--space-sm);
+  margin-block-end: var(--space-sm);
+}
+.tour-detail ol {
+  display: grid;
+  gap: 6px;
+}
+.tour-row {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 2px var(--space-sm);
+  align-items: start;
+  font-size: 13px;
+}
+.tour-num {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  color: var(--d-on-live);
+  background: var(--d-live);
+  border-radius: 50%;
+}
+.tour-text {
+  display: grid;
+  min-width: 0;
+}
+.tour-text span {
+  color: var(--d-muted);
+}
+.tour-row[data-kind="done"] .tour-num {
+  color: var(--d-muted);
+  background: transparent;
+  border: 1px solid var(--d-idle);
+}
+.tour-row[data-kind="done"] strong {
+  color: var(--d-muted);
+}
+.tour-row[data-kind="current"] .tour-num {
+  background: var(--d-wait);
+  color: #2a1a00;
+}
+.tour-row[data-kind="unreachable"] .tour-num,
+.tour-row[data-kind="skipped"] .tour-num {
+  color: #fff;
+  background: var(--d-late);
+}
+.tour-row[data-kind="unreachable"] .tour-text span:nth-child(2),
+.tour-row[data-kind="skipped"] .tour-text span:nth-child(2) {
+  color: var(--d-late);
+}
+.tour-actions,
+.tour-row > .confirm {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  gap: var(--space-xs);
+}
+.tour-actions select {
+  max-width: 150px;
+}

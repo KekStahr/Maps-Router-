@@ -1,38 +1,18 @@
 import type { GpsFix } from "@maps/domain";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Vibration } from "react-native";
-import { companyAllowsCameras, loadCameras, readCameraSwitch } from "./cameraAccess";
 import { nextCamera, type CameraAhead, type SpeedCamera } from "./nextCamera";
+import { useNearbyCameras } from "./useNearbyCameras";
 
-/** Nur wenn Büro erlaubt UND der Schalter an ist UND die Daten da sind: der Blitzer voraus, sonst `null`. Pro Blitzer einmal kurz vibrieren. */
-export function useSpeedCameraWarning(fix: GpsFix | null): CameraAhead | null {
-  const [cameras, setCameras] = useState<readonly SpeedCamera[] | null>(null);
+/** Blitzer in der Nähe (für die Karte) und der nächste voraus (für die Warnung). Pro Blitzer einmal kurz vibrieren. */
+export function useSpeedCameraWarning(fix: GpsFix | null): { readonly ahead: CameraAhead | null; readonly nearby: readonly SpeedCamera[] } {
+  const nearby = useNearbyCameras(fix);
   const warned = useRef<string | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    void (async () => {
-      try {
-        if (!(await readCameraSwitch()) || !(await companyAllowsCameras())) return;
-        const loaded = await loadCameras();
-        if (alive) setCameras(loaded);
-      } catch {
-        // Keine Daten: es wird nicht gewarnt (die Einstellungen sagen warum).
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const ahead = useMemo(
-    () => (cameras && fix ? nextCamera(fix, fix.headingDeg, cameras) : null),
-    [cameras, fix],
-  );
+  const ahead = useMemo(() => (fix && nearby.length ? nextCamera(fix, fix.headingDeg, nearby) : null), [nearby, fix]);
   const id = ahead?.camera.id ?? null;
   useEffect(() => {
     if (id !== null && id !== warned.current) Vibration.vibrate(400);
     if (id !== null) warned.current = id;
   }, [id]);
-  return ahead;
+  return { ahead, nearby };
 }

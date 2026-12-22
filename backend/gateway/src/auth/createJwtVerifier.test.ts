@@ -16,6 +16,11 @@ describe("createJwtVerifier", () => {
     expect(await verify(await keys.signToken({ sub: "tech-7" }))).toEqual({ id: "tech-7", companyId: "firma-1" });
   });
 
+  it.each(["", "   "])("liefert bei leerer Firma (%j) keine Firma, damit die Anmeldung mit 403 endet", async (companyId) => {
+    const { keys, verify } = await setup();
+    expect(await verify(await keys.signToken({ sub: "u", companyId }))).toEqual({ id: "u" });
+  });
+
   it("lehnt falschen Aussteller ab", async () => {
     const { keys, verify } = await setup();
     await expect(verify(await keys.signToken({ iss: "https://fremd.example/auth/v1" }))).rejects.toThrow();

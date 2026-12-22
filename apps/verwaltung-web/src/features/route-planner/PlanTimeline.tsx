@@ -5,12 +5,14 @@ interface Props {
   readonly view: PlanView;
   /** "16:30" und die ISO-Zeit des Schichtendes. */
   readonly shiftEnd: { readonly text: string; readonly iso: string } | undefined;
+  /** Name des Ziels, z. B. "Filiale Köln". */
+  readonly endLabel?: string | undefined;
 }
 
 const HINT = "Verschiebe den Stopp auf morgen oder gib ihn einem anderen Techniker.";
 
 /** Der berechnete Tag: pro Stopp Ankunft, Arbeit und Abfahrt auf einer gemeinsamen Zeitleiste. */
-export function PlanTimeline({ view, shiftEnd }: Props) {
+export function PlanTimeline({ view, shiftEnd, endLabel }: Props) {
   const first = Date.parse(view.rows[0]!.arriveAt) - 10 * 60000;
   const last = Math.max(Date.parse(view.endAt), shiftEnd ? Date.parse(shiftEnd.iso) : 0);
   const pct = (iso: string) => `${Math.min(100, Math.max(0, ((Date.parse(iso) - first) / (last - first)) * 100))}%`;
@@ -41,6 +43,11 @@ export function PlanTimeline({ view, shiftEnd }: Props) {
       <p className="plan-end num">
         Letzter Kunde fertig um {formatTime(view.endAt)} Uhr{shiftEnd ? `, Schichtende ${shiftEnd.text} Uhr` : ""}.
       </p>
+      {view.endArrival && (
+        <p className="plan-end num">
+          Ankunft {endLabel ?? "am Ziel"} {formatTime(view.endArrival)}
+        </p>
+      )}
       {missed.map((r) => (
         <p key={r.id} className="plan-warning" role="alert">
           Der Termin bei {r.label} wird verpasst{r.lateMin > 0 ? ` (${r.lateMin} min zu spät)` : ""}. {HINT}

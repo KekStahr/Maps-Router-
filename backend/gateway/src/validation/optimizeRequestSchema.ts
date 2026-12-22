@@ -29,6 +29,8 @@ export const optimizeRequestSchema = z
     pinFirstStopId: z.string().min(1).max(100).optional(),
     departAt: isoTime.optional(),
     shiftEnd: isoTime.optional(),
+    /** Fester Endpunkt der Tour (z.B. Zuhause): Fahrt vom letzten Stopp dorthin zählt, Antwort enthält `endArrival`. */
+    end: latLngSchema.optional(),
     breakMinutes: z.number().int().min(0).max(120).optional(),
     /** `auto`: Reihenfolge wird optimiert (Standard). `manuell`: Reihenfolge bleibt, nur Zeiten werden gerechnet. */
     mode: z.enum(["auto", "manuell"]).optional(),
@@ -46,6 +48,7 @@ export const optimizeRequestSchema = z
     (body) =>
       body.departAt !== undefined ||
       (body.shiftEnd === undefined &&
+        body.end === undefined &&
         body.breakMinutes === undefined &&
         body.mode === undefined &&
         body.stops.every((s) => s.serviceMinutes === undefined && s.windowFrom === undefined && s.windowTo === undefined)),

@@ -1,24 +1,24 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import type { StopDetails } from "./draft";
 import type { PlanStop } from "./mergeStops";
-import type { Device } from "../../data/rows";
-import { StopRow } from "./StopRow";
+import { StopRow, type EditRequest } from "./StopRow";
 import { railKinds } from "./stopRail";
 
 interface Props {
   readonly stops: readonly PlanStop[];
   readonly disabled: boolean;
-  readonly defaultMinutes: (device: Device | null) => number | undefined;
+  readonly defaultMinutes: () => number | undefined;
   /** Ids von Stopps, deren Termin verpasst wird. */
   readonly missedIds: ReadonlySet<string>;
   readonly onRemove: (id: string) => void;
   readonly onMoveTo: (id: string, targetId: string) => void;
   readonly onShift: (id: string, delta: number) => void;
   readonly onSaveDetails: (stop: PlanStop, details: StopDetails) => Promise<void> | void;
+  readonly editRequest?: EditRequest | undefined;
 }
 
 /** Die Liste wiederholt die Route: dieselbe Linie wie auf der Karte läuft durch die Nummern. */
-export function StopList({ stops, disabled, defaultMinutes, missedIds, onRemove, onMoveTo, onShift, onSaveDetails }: Props) {
+export function StopList({ stops, disabled, defaultMinutes, missedIds, onRemove, onMoveTo, onShift, onSaveDetails, editRequest }: Props) {
   const [dragId, setDragId] = useState<string>();
   const [overId, setOverId] = useState<string>();
   const [announcement, setAnnouncement] = useState("");
@@ -65,6 +65,7 @@ export function StopList({ stops, disabled, defaultMinutes, missedIds, onRemove,
             disabled={disabled}
             defaultMinutes={defaultMinutes}
             missed={missedIds.has(stop.id)}
+            editRequest={editRequest?.stopId === stop.id ? editRequest : undefined}
             onRemove={() => onRemove(stop.id)}
             onShift={(delta) => shift(stop, i, delta)}
             onSaveDetails={(details) => onSaveDetails(stop, details)}

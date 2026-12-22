@@ -8,7 +8,7 @@ const SIX_HOURS_MS = 6 * 3600_000;
  * arbeiten, weiter. Die Pause (einmal) kommt vor den ersten Stopp, der später als 6 h nach Abfahrt beginnen würde.
  */
 export function scheduleTour(input: ScheduleInput): ScheduleResult {
-  const { matrix, order, departAt, serviceS, windows, shiftEndMs, breakS = 0 } = input;
+  const { matrix, order, departAt, serviceS, windows, shiftEndMs, breakS = 0, endIndex } = input;
   const stops: ScheduledStop[] = [];
   const warnings: ScheduleWarning[] = [];
   let breakBeforeStop: number | null = null;
@@ -29,6 +29,7 @@ export function scheduleTour(input: ScheduleInput): ScheduleResult {
     stops.push({ stopIndex: stop, arriveAt, startAt, leaveAt: clock, waitS: (startAt - ready) / 1000, lateS });
     previous = stop;
   }
-  if (shiftEndMs !== undefined && clock > shiftEndMs) warnings.push({ kind: "shift" });
-  return { stops, endAt: clock, warnings, breakBeforeStop };
+  const endArrivalAt = endIndex === undefined ? undefined : clock + cell(matrix, previous, endIndex) * 1000;
+  if (shiftEndMs !== undefined && (endArrivalAt ?? clock) > shiftEndMs) warnings.push({ kind: "shift" });
+  return { stops, endAt: clock, ...(endArrivalAt !== undefined && { endArrivalAt }), warnings, breakBeforeStop };
 }

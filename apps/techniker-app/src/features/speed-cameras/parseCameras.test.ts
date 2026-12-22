@@ -10,7 +10,11 @@ const feature = (properties: object, coordinates: unknown = [7.1, 51.2]) => ({
 describe("parseCameras", () => {
   it("liest Punkt, Tempo und Richtung (Länge zuerst im GeoJSON)", () => {
     const [c] = parseCameras({ features: [feature({ id: 5, maxspeed: "50", direction: "90" })] });
-    expect(c).toEqual({ id: "5", position: { lat: 51.2, lng: 7.1 }, maxspeed: "50", directionDeg: 90 });
+    expect(c).toEqual({ id: "5", kind: "fest", position: { lat: 51.2, lng: 7.1 }, maxspeed: "50", directionDeg: 90 });
+  });
+  it("nimmt die Art aus der Datei, sonst Standblitzer", () => {
+    const kinds = parseCameras({ features: [feature({ id: 1 }), feature({ id: 2, kind: "mobil" }), feature({ id: 3, type: "mobile" })] }).map((c) => c.kind);
+    expect(kinds).toEqual(["fest", "mobil", "mobil"]);
   });
   it("macht fehlende oder unbrauchbare Angaben zu null", () => {
     const [c] = parseCameras({ features: [feature({ id: 1, maxspeed: null, direction: "forward" })] });

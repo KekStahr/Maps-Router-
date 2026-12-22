@@ -30,3 +30,9 @@ it("nimmt Fenster-Warnungen des Gateways", () => {
   const view = buildPlanView({ order: ["a"], schedule: [s("a", "2026-12-22T07:00:00Z", "2026-12-22T07:00:00Z", "2026-12-22T08:00:00Z")], warnings: [{ kind: "window", stopId: "a" }] }, label, undefined)!;
   expect(view.rows[0]!.missed).toBe(true);
 });
+
+it("reicht die Ankunft am Ziel durch", () => {
+  const schedule = [s("a", "2026-12-22T07:00:00Z", "2026-12-22T07:00:00Z", "2026-12-22T08:00:00Z")];
+  expect(buildPlanView({ order: ["a"], schedule, endArrival: "2026-12-22T09:10:00Z" }, label, undefined)!.endArrival).toBe("2026-12-22T09:10:00Z");
+  expect(buildPlanView({ order: ["a"], schedule }, label, undefined)).not.toHaveProperty("endArrival");
+});

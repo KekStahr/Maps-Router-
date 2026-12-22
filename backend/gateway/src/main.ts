@@ -19,7 +19,9 @@ function main(): void {
     verifyToken: createSupabaseVerifier(config.supabaseUrl),
     // 120 Anfragen pro Minute und Benutzer: reicht für Adress-Tippen mit Debounce.
     rateLimiter: createRateLimiter({ limit: 120, windowMs: 60_000 }),
+    companyRateLimiter: createRateLimiter({ limit: 600, windowMs: 60_000 }),
     services: createServices(config),
+    webOrigins: config.webOrigins,
   });
 
   serve({ fetch: app.fetch, port: config.port }, (info) => {

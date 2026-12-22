@@ -6,14 +6,17 @@ import {
 import type { GatewayConfig } from "../config/gatewayConfig";
 import type { GatewayServices } from "./gatewayServices";
 import { optimizeWithMatrix } from "./optimizeWithMatrix";
+import { scheduleWithMatrix } from "./scheduleWithMatrix";
 
 /** Testphase (kostenlos): Route, Fahrzeit-Matrix und Adressen von Geoapify, Reihenfolge rechnen wir selbst. */
 export function createGeoapifyServices(config: GatewayConfig, timeoutFetch: typeof fetch): GatewayServices {
   if (config.geoapifyApiKey === undefined) throw new Error("geoapify braucht GEOAPIFY_API_KEY.");
   const options = { apiKey: config.geoapifyApiKey, fetch: timeoutFetch };
+  const matrix = createGeoapifyMatrixProvider(options);
   return {
     routes: createGeoapifyRouteProvider(options),
-    optimize: optimizeWithMatrix(createGeoapifyMatrixProvider(options)),
+    optimize: optimizeWithMatrix(matrix),
+    schedule: scheduleWithMatrix(matrix),
     addressSearch: createGeoapifyAddressSearch(options),
   };
 }

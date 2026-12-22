@@ -1,11 +1,19 @@
 import {
   createValhallaRouteProvider,
   optimizeStopOrder,
+  type TravelMatrixProvider,
   type ClientOptions,
 } from "@maps/routing-client";
 import type { GatewayConfig } from "../config/gatewayConfig";
 import { createAddressSearch } from "./createAddressSearch";
+import { crowFlyMatrix } from "@maps/tour-optimizer";
 import type { GatewayServices } from "./gatewayServices";
+import { scheduleWithMatrix } from "./scheduleWithMatrix";
+
+/** shortcut: Luftlinie/30 km/h statt echter Fahrzeiten, bis Valhalla eine Matrix liefert (sources_to_targets). */
+const crowFlyProvider: TravelMatrixProvider = {
+  matrix: async (points) => ({ durationsS: crowFlyMatrix(points), distancesM: [] }),
+};
 
 /** Ausbaustufe: eigene Server Valhalla (Route + Tempolimits) und VROOM (Reihenfolge). */
 export function createSelfhostedServices(config: GatewayConfig, timeoutFetch: typeof fetch): GatewayServices {
@@ -17,6 +25,7 @@ export function createSelfhostedServices(config: GatewayConfig, timeoutFetch: ty
   return {
     routes: createValhallaRouteProvider(valhalla),
     optimize: (start, stops, options) => optimizeStopOrder(vroom, start, stops, options),
+    schedule: scheduleWithMatrix(crowFlyProvider),
     addressSearch: createAddressSearch(config, timeoutFetch),
   };
 }

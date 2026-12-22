@@ -1,12 +1,25 @@
-# Techniker-App (Handy, Expo / React Native)
-Die App im Auto. Ein Bildschirm-Prinzip: Karte + Route, sonst nichts.
-- `src/features/navigation/` Abbiege-Banner, Sprachansagen, blaue Route, Neuberechnung
-- `src/features/stops/` Stoppliste, Adresse hinzufügen, Angekommen/Erledigt
-- `src/features/colleagues/` Auto-Symbole der Kollegen (nur Position)
-- `src/features/blitzer/` Blitzer-Warnung + Warnton (standardmäßig AUS)
-- `src/features/day-end/` Nach Hause / Zurück zur Filiale
-- `src/features/loading/` Ladebildschirm mit hüpfendem Van + Sprüchen
-- `src/map/` MapLibre-Karte, Kartenstil, Layer (Route, Auto, Stopps)
-- `src/services/` Verbindung zu Supabase + routing-client
-- `src/ui/` große, einfache Knöpfe und Bausteine
-Benutzt: packages/domain, navigation-core, routing-client, design-tokens
+# techniker-app
+
+Handy-App für Techniker im Transporter: ein Bildschirm, ein nächster Schritt, große Knöpfe. Expo SDK 58 mit eigenem Dev-Build (kein Expo Go), iOS und Android, Karte mit `@maplibre/maplibre-react-native`.
+
+## Was sie benutzt
+`@maps/backend-client` (Touren, Stopps, Gateway), `@maps/navigation-core` (Fortschritt, Abweichung, Ansagen, Tempolimit), `@maps/tour-lifecycle` (Phase der Tour), `@maps/design-tokens`, `@maps/domain`.
+
+## Umgebung (nur Umgebungsvariablen, keine Schlüssel im Code)
+`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_GATEWAY_URL` (siehe `.env.example`).
+
+## Aufbau
+| Pfad | Inhalt |
+|---|---|
+| `index.ts`, `src/App.tsx`, `src/Main.tsx` | Start, Anmeldung, Hinweis und Standort-Erlaubnis |
+| `src/features/*` | Aufgaben, je Ordner eine README |
+| `src/map`, `src/services`, `src/ui` | Karte, Clients, gemeinsame Bausteine |
+
+## Dev-Build (nur beschrieben, nicht ausgeführt)
+1. `.env` aus `.env.example` anlegen und füllen.
+2. Android: `pnpm exec expo run:android`, iOS (auf einem Mac): `pnpm exec expo run:ios`. Oder ein Dev-Client-Build über EAS.
+3. Danach `pnpm exec expo start --dev-client`.
+Die Ordner `ios/` und `android/` werden nicht eingecheckt.
+
+## Prüfen
+`pnpm --filter @maps/techniker-app typecheck`, `pnpm exec vitest run apps/techniker-app`.

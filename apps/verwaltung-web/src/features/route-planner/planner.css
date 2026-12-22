@@ -1,0 +1,138 @@
+.planner {
+  display: grid;
+  gap: var(--space-sm);
+}
+.planner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* Adressfeld */
+.combobox {
+  position: relative;
+  display: grid;
+  gap: var(--space-xs);
+}
+.combobox label {
+  font-weight: var(--weight-semibold);
+}
+.combobox ul {
+  position: absolute;
+  top: 70px;
+  z-index: 10;
+  width: 100%;
+  max-height: 260px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-sm);
+}
+.combobox ul[hidden] {
+  display: none;
+}
+.combobox li {
+  padding: var(--space-sm);
+  cursor: pointer;
+}
+.combobox li[aria-selected="true"] {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+.combobox .hint,
+.combobox .error-text {
+  min-height: 1.45em;
+}
+
+.planner-mode {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.planner-pick {
+  max-width: 280px;
+}
+.combobox ul {
+  background: #16263C;
+  border-color: var(--d-muted);
+  box-shadow: 0 10px 26px rgba(3, 10, 20, 0.5);
+}
+
+/* Berechneter Tag: eine Zeitleiste pro Stopp auf gemeinsamer Skala */
+.plan {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--d-raised);
+  border-radius: var(--radius-md);
+}
+.plan-rows {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-rows li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: var(--space-sm);
+  row-gap: 3px;
+}
+.plan-label {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+.plan-times {
+  color: var(--d-muted);
+}
+.plan-track {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 8px;
+  background: var(--d-line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.plan-work,
+.plan-wait,
+.plan-shiftend {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.plan-work {
+  background: var(--d-live);
+  border-radius: 4px;
+}
+.plan-wait {
+  background: repeating-linear-gradient(135deg, var(--d-wait) 0 3px, transparent 3px 6px);
+}
+.plan-shiftend {
+  width: 2px;
+  background: #fff;
+}
+.plan-note {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--d-muted);
+}
+.plan-rows li.is-missed .plan-work {
+  background: var(--d-late);
+}
+.plan-rows li.is-missed .plan-label {
+  color: #FF8A98;
+}
+.plan-end {
+  color: var(--d-muted);
+}
+.plan-warning {
+  padding: var(--space-sm);
+  color: #FFD3D8;
+  background: rgba(239, 84, 102, 0.16);
+  border-inline-start: 3px solid var(--d-late);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}

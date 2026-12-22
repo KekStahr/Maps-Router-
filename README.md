@@ -2,6 +2,7 @@
 
 Eigene Navi-App im Stil von Google Maps / Apple Karten, nur für unseren Betrieb.
 Techniker fahren damit ihre Touren, die Verwaltung plant und sieht alle Fahrzeuge live.
+Mehrere Firmen können die App nutzen, ohne voneinander zu wissen.
 
 ## Wo finde ich was?
 
@@ -12,6 +13,8 @@ Techniker fahren damit ihre Touren, die Verwaltung plant und sieht alle Fahrzeug
 | `packages/domain/` | Die Fachbegriffe als Code: Techniker, Stopp, Tour, Rolle. Keine Technik. |
 | `packages/navigation-core/` | Das Navi-Gehirn: Wo bin ich auf der Route, wann kommt die Ansage, falsch abgebogen? |
 | `packages/routing-client/` | Spricht mit den Routing-Servern (Route, Reihenfolge, Adresssuche) |
+| `packages/backend-client/` | Gemeinsamer Zugriff der Apps auf Gateway und Datenbank |
+| `packages/tour-lifecycle/` | Ablauf des Arbeitstags: geplant, unterwegs, beim Kunden, Feierabend |
 | `packages/tour-optimizer/` | Beste Reihenfolge der Stopps berechnen (offene Tour ab Techniker-Position) |
 | `packages/design-tokens/` | Farben, Schriften, Abstände, gleich in App und Web |
 | `backend/gateway/` | Einziger öffentlicher Eingang: prüft Login, ruft Routing/Adresssuche auf, hält API-Schlüssel geheim |

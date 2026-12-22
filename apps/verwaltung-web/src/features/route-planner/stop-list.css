@@ -1,0 +1,129 @@
+/* Stoppliste: die Linie wiederholt die Route der Karte */
+.stop-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stop {
+  display: flex;
+  align-items: stretch;
+  min-height: 56px;
+}
+.rail {
+  position: relative;
+  flex: none;
+  width: 36px;
+}
+.rail-seg {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.rail-in {
+  top: 0;
+  height: 50%;
+}
+.rail-out {
+  top: 50%;
+  bottom: 0;
+}
+.rail-current {
+  width: calc(var(--route-current-casing-width));
+  background: var(--route-current-color);
+  /* Rand = dunkle Kontur: Gesamtbreite 13 px, innen 9 px wie auf der Karte */
+  border-inline: calc((var(--route-current-casing-width) - var(--route-current-width)) / 2) solid var(--route-current-casing-color);
+}
+.rail-upcoming {
+  width: var(--route-upcoming-width);
+  background: var(--route-upcoming-color);
+  opacity: var(--route-upcoming-opacity);
+}
+.rail-done {
+  width: 4px;
+  background: var(--color-border);
+}
+.pin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 2px solid var(--route-current-casing-color);
+  border-radius: 50%;
+}
+.pin[data-kind="current"] {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+.pin[data-kind="upcoming"] {
+  border-color: var(--route-upcoming-color);
+}
+.pin[data-kind="done"] {
+  color: var(--color-text-muted);
+  background: var(--color-border);
+  border-color: var(--color-border);
+}
+
+.stop-body {
+  display: flex;
+  flex: 1;
+  gap: var(--space-xs);
+  justify-content: space-between;
+  min-width: 0;
+  padding: var(--space-sm) 0;
+  border-block-end: 1px solid var(--color-border);
+}
+.stop:last-child .stop-body {
+  border-block-end: 0;
+}
+.stop-main {
+  min-width: 0;
+}
+.stop-label {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+.stop-meta {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+.stop-late {
+  color: var(--color-danger);
+  font-weight: var(--weight-semibold);
+}
+.stop[data-status="erledigt"] .stop-label {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-regular);
+}
+.stop-tools {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+}
+.stop-edit {
+  display: grid;
+  flex: 1;
+  gap: var(--space-sm);
+}
+.stop[data-edge="before"] .stop-body {
+  box-shadow: 0 -3px 0 var(--color-primary);
+}
+.stop[data-edge="after"] .stop-body {
+  box-shadow: 0 3px 0 var(--color-primary);
+}
+
+.stop-facts {
+  color: var(--d-wait);
+  overflow-wrap: anywhere;
+}
+.stop-facts.is-missed {
+  color: #FF8A98;
+  font-weight: var(--weight-semibold);
+}

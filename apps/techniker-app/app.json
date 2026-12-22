@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "Techniker-Navi",
+    "slug": "techniker-navi",
+    "scheme": "technikernavi",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "de.example.technikernavi",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "de.example.technikernavi"
+    },
+    "plugins": [
+      "expo-dev-client",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Das Navi braucht deinen Standort, um dir den Weg zu zeigen.",
+          "locationAlwaysAndWhenInUsePermission": "Solange deine Tour läuft, sieht das Büro dein Auto auf der Karte, auch wenn die App im Hintergrund ist. Es wird kein Verlauf gespeichert.",
+          "locationAlwaysPermission": "Solange deine Tour läuft, sieht das Büro dein Auto auf der Karte, auch wenn die App im Hintergrund ist. Es wird kein Verlauf gespeichert.",
+          "motionUsagePermission": false,
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      "@maplibre/maplibre-react-native"
+    ]
+  }
+}

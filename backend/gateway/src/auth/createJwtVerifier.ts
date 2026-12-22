@@ -19,6 +19,8 @@ export function createJwtVerifier(options: JwtVerifierOptions): VerifyToken {
       algorithms: ALLOWED_ALGORITHMS,
       requiredClaims: ["sub", "exp"],
     });
-    return { id: String(payload.sub) };
+    // Schreibt der Supabase-Hook `custom_access_token_hook` ins Token.
+    const companyId = payload["company_id"];
+    return { id: String(payload.sub), ...(typeof companyId === "string" && { companyId }) };
   };
 }

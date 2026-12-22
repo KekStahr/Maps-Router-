@@ -1,0 +1,120 @@
+/* Grundlagen: Schrift, Felder, Fokus. Farben kommen aus design-tokens (applyTokens), Schrift aus dem Paket Manrope. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--d-font, system-ui, sans-serif);
+  font-size: var(--font-small);
+  line-height: 1.45;
+  color: var(--color-text);
+  background: var(--color-background);
+  color-scheme: dark;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+h1 {
+  font-size: var(--font-title);
+}
+h2 {
+  font-size: var(--font-body);
+}
+h3 {
+  font-size: var(--font-small);
+}
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--d-live);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hint,
+.empty {
+  color: var(--color-text-muted);
+}
+.empty {
+  padding: var(--space-sm) 0;
+}
+.error-text {
+  color: #FF8A98;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Felder */
+label {
+  display: grid;
+  gap: var(--space-xs);
+  font-weight: var(--weight-semibold);
+}
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--space-sm);
+  font: inherit;
+  font-weight: var(--weight-regular);
+  color: var(--color-text);
+  background: var(--d-raised);
+  border: 1px solid var(--d-line);
+  border-radius: var(--radius-sm);
+}
+textarea {
+  padding-block: var(--space-sm);
+  resize: vertical;
+}
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--d-muted);
+}
+option {
+  color: var(--d-text);
+  background: #16263C;
+}
+input[type="time"],
+input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--d-live);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

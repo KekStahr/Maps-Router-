@@ -1,0 +1,2 @@
+# features
+Ein Ordner pro Aufgabe. `auth` Anmeldung, `tour` Bildschirmwahl und Tourdaten, `stops` Start, Adresse hinzufügen, `navigation` Fahrt, `day-end` Feierabend, `live-position` Standort senden, `colleagues` Kollegen, `pause` private Fahrt, `settings` Einstellungen, `speed-cameras` Blitzerwarnung, `loading` Ladebildschirm.

@@ -1,0 +1,18 @@
+# Einstellungen für die Supabase-CLI (lokal). Rest = Standardwerte der CLI.
+project_id = "maps-router"
+
+[db]
+major_version = 17
+
+[auth]
+# Konten legt nur die Verwaltung an, niemand registriert sich selbst.
+enable_signup = false
+
+[auth.hook.custom_access_token]
+# Schreibt die Firma ins Login-Token (Migration access_token).
+enabled = true
+uri = "pg-functions://postgres/public/custom_access_token_hook"
+
+# Die Funktion prüft den Login selbst (withSupabase auth "user"); die Plattform-Prüfung kennt nur alte Schlüssel.
+[functions.invite-employee]
+verify_jwt = false

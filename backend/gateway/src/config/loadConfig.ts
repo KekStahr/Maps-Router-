@@ -19,6 +19,11 @@ const envSchema = z
     VROOM_URL: internalUrlText.optional(),
     GEOAPIFY_API_KEY: z.string().min(1).optional(),
     PHOTON_URL: internalUrlText.optional(),
+    WEB_ORIGINS: z
+      .string()
+      .default("")
+      .transform((text) => text.split(",").map((part) => part.trim()).filter(Boolean))
+      .pipe(z.array(z.url({ error: "muss Adressen wie https://buero.example enthalten" }).transform((url) => new URL(url).origin))),
     PORT: z.coerce.number().int().min(1).max(65535).default(10000),
   })
   .superRefine((env, ctx) => {
@@ -50,6 +55,7 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
     port: e.PORT,
     supabaseUrl: e.SUPABASE_URL,
     routingProvider: e.ROUTING_PROVIDER,
+    webOrigins: e.WEB_ORIGINS,
     ...(e.VALHALLA_URL !== undefined && { valhallaUrl: e.VALHALLA_URL }),
     ...(e.VROOM_URL !== undefined && { vroomUrl: e.VROOM_URL }),
     ...(e.GEOAPIFY_API_KEY !== undefined && { geoapifyApiKey: e.GEOAPIFY_API_KEY }),

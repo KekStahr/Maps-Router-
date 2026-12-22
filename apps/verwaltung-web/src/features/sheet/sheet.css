@@ -1,0 +1,185 @@
+/* Das Menü gleitet von unten über die Karte. Bewegung entfällt bei "weniger Bewegung" (base.css). */
+.sheet {
+  position: fixed;
+  bottom: 84px;
+  left: 12px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: min(620px, calc(100vw - 24px));
+  max-height: calc(100dvh - 84px - 12px);
+  border-radius: 20px;
+  transform: translateY(calc(100% + 120px));
+  visibility: hidden;
+  transition:
+    transform 340ms cubic-bezier(0.22, 0.9, 0.3, 1),
+    visibility 0s linear 340ms;
+}
+.sheet[data-open="true"] {
+  transform: none;
+  visibility: visible;
+  transition: transform 340ms cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+.sheet-grip {
+  flex: none;
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  margin-block: 8px 2px;
+  background: var(--d-line);
+  border-radius: 2px;
+}
+.sheet-tabs {
+  display: flex;
+  flex: none;
+  gap: var(--space-xs);
+  padding: 0 var(--space-md);
+  overflow-x: auto;
+  border-block-end: 1px solid var(--d-line);
+}
+.sheet-tabs button {
+  flex: none;
+  min-height: 42px;
+  padding: 0 var(--space-sm);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  color: var(--d-muted);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  cursor: pointer;
+}
+.sheet-tabs button:hover {
+  color: var(--d-text);
+}
+.sheet-tabs button[aria-selected="true"] {
+  color: var(--d-text);
+  border-block-end-color: var(--d-live);
+}
+.sheet-panel {
+  flex: 1;
+  min-height: 120px;
+  padding: var(--space-md);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sheet-stack {
+  display: grid;
+  gap: var(--space-md);
+}
+.setting-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.setting-row label {
+  flex: 1;
+  max-width: 260px;
+}
+.setting-row > span {
+  max-width: 400px;
+}
+.invite-result {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--d-raised);
+  border-inline-start: 3px solid var(--d-live);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+.invite-result input {
+  font-size: 12px;
+}
+
+@media (max-width: 799px) {
+  .sheet {
+    left: 8px;
+    bottom: 76px;
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 76px - 8px);
+  }
+}
+
+.sheet-heading {
+  margin: 0;
+  font-size: 15px;
+}
+.branch-list {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.branch-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  background: var(--d-raised);
+  border-radius: var(--radius-sm);
+}
+.branch-list > li > .mini-form,
+.branch-list > li > .confirm {
+  flex-basis: 100%;
+}
+.branch-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.branch-text span {
+  font-size: 12px;
+  color: var(--d-muted);
+}
+.badge {
+  font-size: 11px;
+  font-weight: var(--weight-regular, 400);
+  color: var(--d-live);
+}
+.address-group {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  background: var(--d-raised);
+  border-radius: var(--radius-sm);
+}
+
+/* Schalter (role=switch) */
+.switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  padding: 0;
+  background: var(--d-line);
+  border: 0;
+  border-radius: 13px;
+  cursor: pointer;
+  transition: background 160ms;
+}
+.switch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.switch[aria-checked="true"] {
+  background: var(--d-live);
+}
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 160ms;
+}
+.switch[aria-checked="true"] .switch-knob {
+  transform: translateX(18px);
+}

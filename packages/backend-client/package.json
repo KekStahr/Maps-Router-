@@ -1,0 +1,14 @@
+{
+  "name": "@maps/backend-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@maps/domain": "workspace:*",
+    "@supabase/supabase-js": "^2.120.1"
+  }
+}

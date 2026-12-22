@@ -20,11 +20,31 @@ services:
         sync: false         # https://<projekt>.supabase.co, im Dashboard eintragen
       - key: GEOAPIFY_API_KEY
         sync: false         # Geheim, nur hier, nie in der App
+      - key: WEB_ORIGINS
+        sync: false         # Adresse der Verwaltungs-Web-App, z. B. https://buero.example
       # Ausbaustufe später (eigene Server): diese zwei Einträge einschalten
       # - key: VALHALLA_URL
       #   fromService: { type: pserv, name: valhalla, property: hostport }
       # - key: VROOM_URL
       #   fromService: { type: pserv, name: vroom, property: hostport }
+
+  # --- Büro-Web-App: statische Seite (kostenlos, über das Render-CDN ausgeliefert) ---
+  - type: web
+    name: buero
+    runtime: static
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @maps/verwaltung-web build
+    staticPublishPath: ./apps/verwaltung-web/dist
+    routes:
+      - type: rewrite     # eine Seite für alles, die App entscheidet selbst
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_SUPABASE_URL
+        sync: false         # https://<projekt>.supabase.co
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false         # öffentlicher Schlüssel (sb_publishable_...), nie der Secret Key
+      - key: VITE_GATEWAY_URL
+        sync: false         # Adresse des Gateways oben, z. B. https://gateway-xxxx.onrender.com
 
   # ===========================================================================================
   # Ausbaustufe später: eigene Server. Kosten: alle drei sind bezahlte Pläne (Preise im Render-Dashboard

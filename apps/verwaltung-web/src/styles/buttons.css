@@ -1,0 +1,104 @@
+/* Knöpfe: ruhig auf dem Glas, Türkis nur für die eine Hauptaktion */
+.btn {
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  background: var(--d-raised);
+  border: 1px solid var(--d-line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 150ms, border-color 150ms;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--d-muted);
+  background: rgba(147, 166, 191, 0.2);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn.primary {
+  color: var(--d-on-live);
+  background: var(--d-live);
+  border-color: var(--d-live);
+}
+.btn.primary:hover:not(:disabled) {
+  background: #4DD6C5;
+  border-color: #4DD6C5;
+}
+.btn.small {
+  min-height: 32px;
+  padding: 0 var(--space-sm);
+}
+.btn.danger {
+  color: #FF8A98;
+  border-color: rgba(239, 84, 102, 0.6);
+}
+.btn.danger-fill {
+  color: #fff;
+  background: #C93349;
+  border-color: #C93349;
+}
+.btn.link {
+  min-height: 0;
+  padding: 0;
+  color: var(--d-live);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  font-weight: var(--weight-regular);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.icon-btn:hover:not(:disabled) {
+  color: var(--color-text);
+  background: var(--d-raised);
+}
+.icon-btn.danger:hover:not(:disabled) {
+  color: #FF8A98;
+}
+.icon-btn.grip {
+  cursor: grab;
+}
+.icon-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Umschalter "Automatisch / Manuell" */
+.segmented {
+  display: inline-grid;
+  grid-auto-flow: column;
+  padding: 3px;
+  background: var(--d-raised);
+  border: 1px solid var(--d-line);
+  border-radius: var(--radius-sm);
+}
+.segmented button {
+  min-height: 30px;
+  padding: 0 var(--space-md);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.segmented button[aria-pressed="true"] {
+  color: var(--d-on-live);
+  background: var(--d-live);
+}

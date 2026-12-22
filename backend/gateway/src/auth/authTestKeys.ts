@@ -6,8 +6,8 @@ export async function createTestKeys(issuer: string) {
   const jwk = { ...(await exportJWK(publicKey)), kid: "test-key", alg: "ES256", use: "sig" };
   const getKey: JWTVerifyGetKey = createLocalJWKSet({ keys: [jwk] });
 
-  async function signToken(claims: { sub?: string; aud?: string; iss?: string; exp?: string } = {}) {
-    const jwt = new SignJWT({})
+  async function signToken(claims: { sub?: string; aud?: string; iss?: string; exp?: string; companyId?: string } = {}) {
+    const jwt = new SignJWT({ company_id: claims.companyId ?? "firma-1" })
       .setProtectedHeader({ alg: "ES256", kid: "test-key" })
       .setIssuer(claims.iss ?? issuer)
       .setAudience(claims.aud ?? "authenticated")

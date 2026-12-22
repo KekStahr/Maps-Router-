@@ -1,0 +1,17 @@
+/* Kurze Hinweise: hell auf dunklem Glas, damit sie über der Karte auffallen */
+.toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  color: var(--d-text);
+  background: rgba(14, 26, 43, 0.95);
+  border: 1px solid var(--d-line);
+  border-inline-start: 3px solid var(--d-live);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 30px rgba(3, 10, 20, 0.5);
+}
+.toast .icon-btn {
+  color: inherit;
+}

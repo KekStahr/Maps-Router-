@@ -13,7 +13,7 @@ async function setup() {
 describe("createJwtVerifier", () => {
   it("akzeptiert ein gültiges Token und liefert die Benutzer-Id", async () => {
     const { keys, verify } = await setup();
-    expect(await verify(await keys.signToken({ sub: "tech-7" }))).toEqual({ id: "tech-7" });
+    expect(await verify(await keys.signToken({ sub: "tech-7" }))).toEqual({ id: "tech-7", companyId: "firma-1" });
   });
 
   it("lehnt falschen Aussteller ab", async () => {

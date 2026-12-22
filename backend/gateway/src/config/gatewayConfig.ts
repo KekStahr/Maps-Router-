@@ -13,4 +13,6 @@ export interface GatewayConfig {
   /** Pflicht bei `geoapify`, sonst optional (Adresssuche). */
   readonly geoapifyApiKey?: string;
   readonly photonUrl?: string;
+  /** Web-Adressen der Verwaltung für CORS, leer = kein Browser-Zugriff. */
+  readonly webOrigins: readonly string[];
 }

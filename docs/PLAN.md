@@ -14,6 +14,10 @@
 - Jederzeit Adresse dazu → neu sortieren → Ladebildschirm mit hüpfendem Van + Sprüchen.
 - Live-Positionen: Verwaltung sieht alle Autos, Techniker sehen nur Kollegen-Autos (keine Routen).
 
+- Mehrere Firmen, strikt getrennt. Mitarbeiter kommen per Einladung dazu.
+- Meldungen ans Büro (losgefahren, angekommen, Feierabend), Position geht nach Feierabend automatisch aus.
+- Ankunftszeit pro Stopp, Anruf-Knöpfe, kurze Notiz beim Erledigen. Bewusst kein Chat.
+
 ## Phase 2: „Wie ein echtes Navi“ (ca. 3–4 Tage)
 - Tempolimit-Schild + aktuelle Geschwindigkeit.
 - Blitzer-Warnung mit eigenem Warnton (standardmäßig aus, siehe Recht).

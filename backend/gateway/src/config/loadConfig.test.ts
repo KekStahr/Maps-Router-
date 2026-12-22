@@ -47,6 +47,13 @@ describe("loadConfig", () => {
     expect(() => loadConfig({ ...geoapify, ROUTING_PROVIDER: "google" })).toThrow(/ROUTING_PROVIDER/);
   });
 
+  it("liest mehrere Web-Adressen, Standard ist keine", () => {
+    expect(loadConfig(geoapify).webOrigins).toEqual([]);
+    const config = loadConfig({ ...geoapify, WEB_ORIGINS: "https://a.example/, http://localhost:5173" });
+    expect(config.webOrigins).toEqual(["https://a.example", "http://localhost:5173"]);
+    expect(() => loadConfig({ ...geoapify, WEB_ORIGINS: "a.example" })).toThrow(/WEB_ORIGINS/);
+  });
+
   it("meldet Fehler ohne Werte (keine Schlüssel im Log)", () => {
     try {
       loadConfig({ ...geoapify, SUPABASE_URL: "kaputt" });

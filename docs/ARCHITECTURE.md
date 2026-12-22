@@ -42,14 +42,26 @@ Valhalla (Route + Ansagen + Tempolimits)  →  navigation-core  →  Bildschirm 
 ```
 Neue Adresse unterwegs: gleicher Weg, App zeigt solange den Ladebildschirm mit hüpfendem Van.
 
-## Rechte (wer sieht was)
+## Mehrere Firmen
+Viele Firmen nutzen dieselbe App, getrennt wie WhatsApp-Gruppen: Niemand sieht Daten einer anderen Firma oder erfährt, dass es sie gibt.
+Jede Tabelle trägt `company_id`, die Datenbank erzwingt die Trennung. Konten gibt es nur per Einladung der eigenen Verwaltung.
+Neue Firmen legt nur der Betreiber an (`backend/supabase/README.md`).
+
+## Rechte (wer sieht was, immer nur in der eigenen Firma)
 
 | Daten | Verwaltung | Techniker selbst | Andere Techniker |
 |---|---|---|---|
 | Live-Position | ✅ alle | ✅ | ✅ nur Auto-Symbol |
 | Route + Stopps | ✅ alle | ✅ | ❌ |
 | Feierabend-Wahl (Nach Hause / Filiale) | ✅ | ✅ | ❌ |
-| Stopps hinzufügen | ✅ für jeden | ✅ für sich | offen (siehe Plan) |
+| Meldungen (losgefahren, angekommen, Feierabend) | ✅ | ❌ | ❌ |
+| Heimweg | ❌ | nur auf dem eigenen Handy | ❌ |
+| Stopps hinzufügen | ✅ für jeden | ✅ für sich | ❌ |
+
+## Wann ist die Position an?
+Ab dem ersten "Losfahren" bis "Nach Hause" (sofort aus) oder bis zur Ankunft an der Filiale.
+Danach erst wieder, wenn der Techniker zum nächsten Kunden losfährt.
+In Pausen und auf privaten Fahrten schaltet der Techniker sie selbst aus; das Büro sieht dann nur "Pause". Die Datenbank lehnt Positionen außerhalb dieser Zeit ab.
 
 Durchgesetzt per Row-Level-Security in `backend/supabase/migrations/`, nicht nur in der Oberfläche.
 

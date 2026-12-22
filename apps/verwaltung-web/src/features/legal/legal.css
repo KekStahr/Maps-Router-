@@ -1,0 +1,38 @@
+.legal {
+  padding: var(--space-sm) var(--space-md);
+  font-size: 12px;
+  border-block-start: 1px solid var(--d-line);
+}
+.legal-links {
+  display: flex;
+  gap: var(--space-md);
+}
+.legal-links button {
+  padding: 2px 0;
+  font: inherit;
+  color: var(--d-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.legal-links button:hover,
+.legal-links button[aria-expanded="true"] {
+  color: var(--d-text);
+  text-decoration: underline;
+}
+.legal-text {
+  padding-block: var(--space-xs) 2px;
+  color: var(--d-muted);
+}
+.legal-text[hidden] {
+  display: none;
+}
+
+/* Auf der Anmeldeseite unten in der Ecke, ohne Linie */
+.center-page .legal {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  max-width: 480px;
+  border: 0;
+}

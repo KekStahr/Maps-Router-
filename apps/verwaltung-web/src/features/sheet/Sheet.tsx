@@ -5,9 +5,9 @@ import "./sheet.css";
 export type SheetTab = "plan" | "bulk" | "invite" | "hours" | "settings";
 
 export const TABS: readonly { readonly id: SheetTab; readonly label: string }[] = [
-  { id: "plan", label: "Route planen" },
-  { id: "bulk", label: "Kunden verteilen" },
-  { id: "invite", label: "Mitarbeiter einladen" },
+  { id: "plan", label: "Planen" },
+  { id: "bulk", label: "Verteilen" },
+  { id: "invite", label: "Einladen" },
   { id: "hours", label: "Arbeitszeiten" },
   { id: "settings", label: "Einstellungen" },
 ];

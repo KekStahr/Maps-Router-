@@ -34,12 +34,12 @@
   display: flex;
   flex: none;
   gap: var(--space-xs);
+  flex-wrap: wrap;   /* nie ein Scrollbalken: notfalls zweite Zeile */
   padding: 0 var(--space-md);
-  overflow-x: auto;
   border-block-end: 1px solid var(--d-line);
 }
 .sheet-tabs button {
-  flex: none;
+  flex: 1 0 auto;
   min-height: 42px;
   padding: 0 var(--space-sm);
   font: inherit;
